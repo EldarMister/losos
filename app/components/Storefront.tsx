@@ -39,7 +39,7 @@ import {
   mdiEmailOutline,
 } from "@mdi/js";
 import { lazy, Suspense, type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { promoCards, type Category, type Product } from "../data/catalog";
+import { type Category, type Product } from "../data/catalog";
 import { categoryImage } from "../lib/category-image";
 import { CATALOG_UPDATED_EVENT, CATALOG_UPDATE_STORAGE_KEY } from "../lib/catalog-sync";
 import { aggregateProductKitItems, selectedKitQuantity } from "../lib/product-kit";
@@ -683,19 +683,18 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   useInitializeSiteLanguage();
   useEffect(() => { const previous = document.documentElement.lang; document.documentElement.lang = language; return () => { document.documentElement.lang = previous; }; }, [language]);
   const searchParams = useSearchParams();
-  const initialRegion = searchParams.get("region")?.trim() || "bishkek";
+  // The region is unknown until the URL, the stored choice or the API resolves it; nothing is guessed.
+  const urlRegion = searchParams.get("region")?.trim() || "";
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [city, setCity] = useState(
-    defaultRegions.find((region) => region.slug === initialRegion)?.name || initialRegion,
-  );
-  const [regionSlug, setRegionSlug] = useState(initialRegion);
+  const [regionSlug, setRegionSlug] = useState(urlRegion);
   const [regionOptions, setRegionOptions] = useState<RegionOption[]>([]);
   const [siteContactsSnapshot, setSiteContactsSnapshot] = useState<{ region: string; contacts: SiteContacts } | null>(null);
   const [regionsLoaded, setRegionsLoaded] = useState(false);
   const canChooseCity = regionsLoaded && regionOptions.length > 1;
   const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<number | null>(null);
   const selectedRegion = regionOptions.find((option) => option.slug === regionSlug);
+  const city = useMemo(() => regionOptions.find((option) => option.slug === regionSlug)?.name ?? "", [regionOptions, regionSlug]);
   const pickupLocations = useMemo<PickupLocationOption[]>(() => {
     const current = (selectedRegion?.pickupLocations || [])
       .filter((location) => location.enabled !== false && location.address?.trim())
@@ -804,7 +803,8 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   const [catalogSnapshot, setCatalogSnapshot] = useState<{ region: string; categories: Category[]; error: string } | null>(null);
   const catalogCategories = useMemo(() => catalogSnapshot?.region === regionSlug ? catalogSnapshot.categories : [], [catalogSnapshot, regionSlug]);
   const catalogLoading = catalogSnapshot?.region !== regionSlug;
-  const catalogError = catalogSnapshot?.region === regionSlug ? catalogSnapshot.error : "";
+  // A stored region can be stale; its failed menu request must not flash an error before the region list corrects it.
+  const catalogError = regionsLoaded && catalogSnapshot?.region === regionSlug ? catalogSnapshot.error : "";
   const kitRegion = selectedRegion?.menuSourceRegionSlug
     ? regionOptions.find((option) => option.slug === selectedRegion.menuSourceRegionSlug) ?? selectedRegion
     : selectedRegion;
@@ -832,7 +832,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       .flatMap((category) => category.products)
       .filter((product) => product.available !== false);
   }, [catalogCategories, selectedRegion]);
-  const [storyGroups, setStoryGroups] = useState<StoryGroup[]>(defaultStoryGroups);
+  const [storyGroups, setStoryGroups] = useState<StoryGroup[]>([]);
   const [regionalPromotions, setRegionalPromotions] = useState<Promotion[] | null>(null);
   const [activeCategory, setActiveCategory] = useState(categorySlug || "");
   const [storageHydrated, setStorageHydrated] = useState(false);
@@ -846,7 +846,8 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
     deliveryCloseTime,
     deliveryIs24Hours,
     deliveryWorkingDays,
-    scheduleTimestamp,
+    // Until the real region schedule arrives, the built-in defaults must not flash a "closed" state.
+    regionsLoaded ? scheduleTimestamp : 0,
   );
   const orderingClosed = !deliveryAvailability.isOpen;
   const hasProfileSession = Boolean(verifiedPhone && phoneVerificationToken);
@@ -900,11 +901,10 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
     } catch {
       // The city choice will still apply for the current visit.
     }
-    setCity(option.name);
     if (regionChanged) {
       setCatalogSnapshot(null);
       setStoryGroups([]);
-      setRegionalPromotions([]);
+      setRegionalPromotions(null);
       setAddress("");
       setDeliveryLocation(null);
       setCart([]);
@@ -932,26 +932,47 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    const baseUrl = STOREFRONT_API_URL;
+    const readStoredRegion = () => {
+      try {
+        const selected = window.localStorage.getItem(CITY_SELECTION_STORAGE_KEY);
+        if (selected) return selected;
+        const saved: unknown = JSON.parse(window.localStorage.getItem(STOREFRONT_STORAGE_KEY) || "null");
+        return isRecord(saved) && typeof saved.regionSlug === "string" ? saved.regionSlug : "";
+      } catch {
+        return "";
+      }
+    };
+    const storedRegion = urlRegion ? "" : readStoredRegion();
+    // Start loading the remembered city's menu in parallel with the region list.
+    if (storedRegion) queueMicrotask(() => { if (!controller.signal.aborted) setRegionSlug((current) => current || storedRegion); });
 
-    fetch(`${baseUrl}/regions`, { signal: controller.signal, cache: "no-store" })
+    fetch(`${STOREFRONT_API_URL}/regions`, { signal: controller.signal, cache: "no-store" })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Regions request failed")))
       .then((data: RegionOption[]) => {
         if (controller.signal.aborted) return;
-        if (!Array.isArray(data)) return;
+        if (!Array.isArray(data)) throw new Error("Regions response is invalid");
         const available = data.filter((region, index) => region.enabled !== false && data.findIndex(item => item.slug === region.slug) === index);
+        if (available.length === 0) throw new Error("No regions are available");
         setRegionOptions(available);
-        if (available.length === 0) return;
-        if (available.length === 1) {
-          chooseCity(available[0], true);
-          return;
-        }
-        const active = available.find((region) => region.slug === regionSlug) || available[0];
-        setCity(active.name);
-        if (active.slug !== regionSlug) setRegionSlug(active.slug);
+        setRegionSlug((current) => (
+          available.find((region) => region.slug === current)
+          || available.find((region) => region.slug === storedRegion)
+          || available[0]
+        ).slug);
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setRegionSlug((current) => current || storedRegion || defaultRegions[0].slug);
+      })
       .finally(() => { if (!controller.signal.aborted) setRegionsLoaded(true); });
+
+    return () => controller.abort();
+  }, [urlRegion]);
+
+  useEffect(() => {
+    if (!regionSlug) return;
+    const controller = new AbortController();
+    const baseUrl = STOREFRONT_API_URL;
 
     let catalogRequestPending = false;
     let catalogRefreshQueued = false;
@@ -1019,8 +1040,8 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       })
       .catch(() => {
         if (controller.signal.aborted) return;
-        setRegionalPromotions(null);
-        setStoryGroups(defaultStoryGroups);
+        setRegionalPromotions([]);
+        setStoryGroups([]);
       });
 
     return () => {
@@ -1031,9 +1052,10 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       document.removeEventListener("visibilitychange", refreshCatalog);
       controller.abort();
     };
-  }, [regionSlug, chooseCity]);
+  }, [regionSlug]);
 
   useEffect(() => {
+    if (!regionSlug) return;
     const controller = new AbortController();
     let latestRequest = 0;
     const refresh = async () => {
@@ -1128,13 +1150,15 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   }, [clearProfileSession, phoneVerificationToken, profileRefreshIndex, selectedProfileOrderId, verifiedPhone]);
 
   useEffect(() => {
+    // Restore the saved cart once, as soon as the visit's region is known.
+    if (!regionSlug || storageHydrated) return;
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
       try {
         const restored = parseStoredStorefrontState(
           window.localStorage.getItem(STOREFRONT_STORAGE_KEY),
-          initialRegion,
+          regionSlug,
         );
         if (restored) {
           setCart(restored.cart);
@@ -1154,7 +1178,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       }
     });
     return () => { cancelled = true; };
-  }, [initialRegion]);
+  }, [regionSlug, storageHydrated]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2168,7 +2192,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
           </div>
           <div className="order-location-bar">
             <div className="city-select" ref={citySelectRef}>
-              <button className="city-button" disabled={!canChooseCity} aria-expanded={canChooseCity ? cityOpen : undefined} aria-haspopup={canChooseCity ? "listbox" : undefined} onClick={() => setCityOpen((current) => !current)}>{t(city)} {canChooseCity ? <span className={`city-chevron${cityOpen ? " open" : ""}`} aria-hidden="true" /> : null}</button>
+              <button className="city-button" disabled={!canChooseCity} aria-expanded={canChooseCity ? cityOpen : undefined} aria-haspopup={canChooseCity ? "listbox" : undefined} onClick={() => setCityOpen((current) => !current)}>{city ? t(city) : <span className="city-skeleton" aria-label={t("Город")} />} {canChooseCity ? <span className={`city-chevron${cityOpen ? " open" : ""}`} aria-hidden="true" /> : null}</button>
               {canChooseCity && cityOpen ? <div className="city-dropdown" role="listbox" aria-label={t("Город")}>
                 {regionOptions.filter((option) => option.name !== city).map((option) => <button key={option.slug} role="option" aria-selected={city === option.name} onClick={() => chooseCity(option)}>{t(option.name)}</button>)}
               </div> : null}
@@ -2192,10 +2216,10 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
           </section>
         ) : null}
 
-        <div className="promo-row" aria-label={t("Акции")} ref={promoRowRef}>
+        <div className={`promo-row${regionalPromotions?.length === 0 ? " promo-row-empty" : ""}`} aria-label={t("Акции")} aria-busy={regionalPromotions === null} ref={promoRowRef}>
           {regionalPromotions
             ? regionalPromotions.map((promotion, index) => <button className="promo-card" key={promotion.id} onClick={() => openPromo(index)} aria-label={t("Открыть акцию: {0}", { "0": promotion.title })}><img src={promotion.image} alt={promotion.title} /></button>)
-            : promoCards.map((card, index) => <button className="promo-card" key={card.alt} onClick={() => openPromo(index)} aria-label={t("Открыть акцию: {0}", { "0": card.alt })}>{"referenceCrop" in card ? <span className={`promo-reference promo-reference-${card.referenceCrop}`} role="img" aria-label={card.alt} /> : <img src={card.src} alt={card.alt} />}</button>)}
+            : Array.from({ length: 6 }, (_, index) => <span className="promo-card promo-card-skeleton" key={index} aria-hidden="true" />)}
         </div>
 
         <nav className="category-nav" aria-label={t("Категории меню")} ref={categoryNavRef}>
@@ -2239,7 +2263,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
             </section>
           ) : null}
           {categorySlug && visibleCategories[0] ? <h1>{t(visibleCategories[0].title)}{t(" в ")}{t(city)}</h1> : null}
-          {catalogLoading ? <div className="empty-search">{t("Загружаем меню…")}</div> : null}
+          {catalogLoading ? <div className="product-grid catalog-skeleton" aria-busy="true" aria-label={t("Загружаем меню…")}>{Array.from({ length: 8 }, (_, index) => <span className="product-card product-card-skeleton" key={index} />)}</div> : null}
           {catalogError ? <div className="empty-search" role="alert">{catalogError} <button type="button" className="underline" onClick={() => window.dispatchEvent(new Event(CATALOG_UPDATED_EVENT))}>{t("Повторить")}</button></div> : null}
           {!catalogLoading && !catalogError && visibleCategories.length === 0 ? <div className="empty-search">{t("Ничего не нашли — попробуйте другое название")}</div> : null}
           {visibleCategories.map((category, categoryIndex) => (

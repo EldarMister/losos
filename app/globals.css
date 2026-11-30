@@ -140,6 +140,13 @@ a { color: inherit; text-decoration: none; }
 .promo-card { flex: 0 0 180px; width: 180px; height: 195.425px; padding: 0; border-radius: 32px; background: transparent; overflow: hidden; }
 .promo-card img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; transition: transform .25s ease; }
 .promo-card:hover img { transform: scale(1.025); }
+.promo-card-skeleton, .product-card-skeleton { display: block; background: linear-gradient(100deg, #f1f1f3 30%, #e7e7ea 50%, #f1f1f3 70%) 0 0 / 300% 100%; animation: skeleton-shimmer 1.3s ease-in-out infinite; }
+.city-skeleton { display: inline-block; width: 72px; height: 18px; vertical-align: middle; border-radius: 9px; background: #e7e7ea; }
+.catalog-skeleton { margin-top: 24px; }
+.catalog-skeleton .product-card-skeleton { cursor: default; }
+.promo-row-empty { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
+@keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .promo-card-skeleton, .product-card-skeleton { animation: none; } }
 .promo-reference, .story-reference { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
 .promo-reference::before, .story-reference::before { content: ""; position: absolute; width: 841.333333%; height: 394.285714%; top: -208.571429%; background: url("/reference-main.webp") 0 0 / 100% 100% no-repeat; }
 .promo-reference-kids::before, .story-reference-kids::before { left: -347.555556%; }
@@ -350,6 +357,11 @@ a { color: inherit; text-decoration: none; }
   .cart-button { min-width: 100px; padding: 0 16px; font-size: 16px; }
 }
 @media (min-width: 721px) {
+  /* Sticky header + category bar form one solid white panel, so scrolled cards never show around them. */
+  .store-shell { overflow: clip; }
+  .delivery-header { isolation: isolate; }
+  .delivery-header::before { content: ""; position: absolute; z-index: -1; left: -27px; right: -27px; top: -12px; bottom: -10px; background: #fff; pointer-events: none; }
+  .category-nav { background: #fff; }
   .product-modal:not(.product-modal-simple) .modal-arrows { padding-left: 0; padding-right: 24px; }
   .product-modal:not(.product-modal-simple) .modal-description,
   .product-modal:not(.product-modal-simple) .nutrition { width: calc(100% - 24px); margin-left: 0; margin-right: 0; }
