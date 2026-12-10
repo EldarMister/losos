@@ -18,6 +18,7 @@ import {
 } from "class-validator";
 import { DeliveryType, PaymentMethod } from "./order.enums";
 import { MAX_ORDER_KIT_QUANTITY } from "../catalog/product-kit";
+import { POSTGRES_INTEGER_MAX } from "../common/numeric-limits";
 
 const trim = ({ value }: { value: unknown }) => typeof value === "string" ? value.trim() : value;
 const normalizePhone = ({ value }: { value: unknown }) =>
@@ -179,6 +180,14 @@ export class CreateOrderDto {
   @IsOptional()
   @IsBoolean()
   noUtensils = false;
+
+  /** Referral bonuses (1 bonus = 1 som) the signed-in customer wants to spend. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(POSTGRES_INTEGER_MAX)
+  bonusAmount = 0;
 
   @IsOptional()
   @IsArray()

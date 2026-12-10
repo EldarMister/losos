@@ -32,6 +32,11 @@ import { dispatchOrderStatusPush } from "./order-status-notifier";
 import { EduPosService } from "../edu-pos/edu-pos.service";
 import { shouldSubmitOrderToEduPosAfterAdminTransition } from "../edu-pos/edu-pos.policy";
 import {
+  refundCancelledOrderBonus,
+  rewardReferralForCompletedOrder,
+  type ReferralRewardNotice,
+} from "../referrals/bonus-ledger";
+import {
   CreateCategoryDto,
   CreateProductDto,
   CreatePromotionDto,
@@ -663,6 +668,7 @@ export class AdminService {
       return publicAdminOrder(confirmed);
     }
 
+    let referralRewards: ReferralRewardNotice[] = [];
     const saved = await this.orderRepository.manager.transaction(async (manager) => {
       const orders = manager.getRepository(Order);
       const order = await orders.findOne({
@@ -685,11 +691,19 @@ export class AdminService {
       order.updatedAt = new Date(Math.max(Date.now(), order.updatedAt.getTime() + 1));
       if (nextStatus === OrderStatus.COMPLETED) order.completedAt = new Date();
       const saved = await orders.save(order);
+      // Referral rewards and bonus refunds commit atomically with the status change.
+      if (nextStatus === OrderStatus.COMPLETED) referralRewards = await rewardReferralForCompletedOrder(manager, saved);
+      if (nextStatus === OrderStatus.CANCELLED) await refundCancelledOrderBonus(manager, saved.id);
       if (actor) await manager.query(`INSERT INTO admin_audit ("actorId","actorName",action,target,details) VALUES ($1,$2,'order.status',$3,$4)`, [actor.id, actor.name, id, JSON.stringify({ from: previousStatus, status: nextStatus })]);
       saved.items = items;
       return saved;
     });
     dispatchOrderStatusPush(this.pushNotifications, saved);
+    for (const reward of referralRewards) {
+      void this.pushNotifications.sendReferralReward(reward.phone, reward.amount, reward.kind).catch((error) => {
+        console.error("Referral reward was credited, but push dispatch failed", error);
+      });
+    }
     return publicAdminOrder(saved);
   }
 

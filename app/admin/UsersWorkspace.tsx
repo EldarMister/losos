@@ -228,6 +228,16 @@ export function UsersWorkspace({ region, request, onNotice }: UsersWorkspaceProp
               <div className="rounded-xl border border-border bg-muted/50 p-4"><dt className="text-xs text-muted-foreground">{t("Всего заказов")}</dt><dd className="mt-2 text-2xl font-semibold text-foreground">{formatNumber(detail.ordersCount)}</dd><span className="mt-1 block text-xs text-muted-foreground">{t("Завершено:")}{formatNumber(detail.completedOrders)}</span></div>
               <div className="rounded-xl border border-border bg-muted/50 p-4"><dt className="text-xs text-muted-foreground">{t("Сумма покупок")}</dt><dd className="mt-2 text-2xl font-semibold text-foreground">{formatMoney(detail.revenue)}</dd><span className="mt-1 block text-xs text-muted-foreground">{t("Только завершённые заказы")}</span></div>
             </dl>
+            {detail.referral ? <section className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4" aria-label={t("Реферальная программа")}>
+              <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold text-foreground">{t("Реферальная программа")}</h3><span className="text-sm text-muted-foreground">{t("Промокод:")} <strong className="font-mono tracking-wider text-foreground">{detail.referral.code || "—"}</strong></span></div>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                <div><dt className="text-xs text-muted-foreground">{t("Баланс бонусов")}</dt><dd className="mt-1 font-semibold text-foreground">{formatMoney(detail.referral.balance)}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">{t("Приглашено")}</dt><dd className="mt-1 font-semibold text-foreground">{formatNumber(detail.referral.invited)}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">{t("Сделали заказ")}</dt><dd className="mt-1 font-semibold text-foreground">{formatNumber(detail.referral.ordered)}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">{t("Заработано за друзей")}</dt><dd className="mt-1 font-semibold text-foreground">{formatMoney(detail.referral.earned)}</dd></div>
+              </dl>
+              {detail.referral.referredByPhone ? <p className="mt-3 text-xs text-muted-foreground">{t("Пришёл по приглашению: {0}", { "0": detail.referral.referredByPhone })}</p> : null}
+            </section> : null}
           </Card>
 
           <Card className="gap-0 overflow-hidden rounded-md border py-0">

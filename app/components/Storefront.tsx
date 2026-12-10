@@ -48,6 +48,7 @@ import { NumberTicker } from "./NumberTicker";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { SiteLanguageSelector } from "./SiteLanguageSelector";
 import { ProductSheet } from "./ProductSheet";
+import { BonusCoin, CashbackCenter, type CashbackView, clearStoredReferralCode, isReferralCode, normalizeReferralCode, readStoredReferralCode, storeReferralCode, useReferralAccount, useReferralProgram } from "./CashbackCenter";
 
 const YandexDeliveryMap = lazy(() => import("./YandexDeliveryMap").then(({ YandexDeliveryMap: Map }) => ({ default: Map })));
 const YandexPickupMap = lazy(() => import("./YandexDeliveryMap").then(({ YandexPickupMap: Map }) => ({ default: Map })));
@@ -137,6 +138,7 @@ type PlacedOrder = {
   id: string;
   orderNumber?: number;
   total: number;
+  bonusPaid?: number;
   status: string;
   posStatus?: string | null;
   posProgress?: PosProgress;
@@ -161,6 +163,7 @@ type ProfileOrder = {
 };
 type ProfileOrderDetail = ProfileOrder & {
   subtotal: number;
+  bonusPaid?: number;
   address: string;
   apartment: string;
   entrance: string;
@@ -749,7 +752,12 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   const [cartKitOpen, setCartKitOpen] = useState(false);
   const [deliveryInfoOpen, setDeliveryInfoOpen] = useState(false);
   const [phoneAuthOpen, setPhoneAuthOpen] = useState(false);
-  const [phoneAuthPurpose, setPhoneAuthPurpose] = useState<"checkout" | "profile">("checkout");
+  const [phoneAuthPurpose, setPhoneAuthPurpose] = useState<"checkout" | "profile" | "cashback">("checkout");
+  const [cashbackView, setCashbackView] = useState<CashbackView | null>(null);
+  const [pendingCashbackView, setPendingCashbackView] = useState<CashbackView | null>(null);
+  const [referralCodeSuggestion, setReferralCodeSuggestion] = useState("");
+  const [referralCodeNotice, setReferralCodeNotice] = useState("");
+  const [useBonuses, setUseBonuses] = useState(false);
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [profileLoadError, setProfileLoadError] = useState("");
   const [selectedProfileOrder, setSelectedProfileOrder] = useState<ProfileOrder | null>(null);
@@ -1306,6 +1314,73 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   const cartTotal = cart.reduce((sum, line) => sum + cartLineTotal(line), 0);
   const cartLocation = address.trim() ? addressWithSingleCity(address, city) : city;
   const highlightedCategory = categorySlug || activeCategory;
+  const referralSession = useMemo(() => (
+    verifiedPhone && phoneVerificationToken ? { phone: verifiedPhone, token: phoneVerificationToken } : null
+  ), [phoneVerificationToken, verifiedPhone]);
+  const expireReferralSession = useCallback(() => clearProfileSession(t("Сессия истекла. Войдите в профиль ещё раз.")), [clearProfileSession]);
+  const referral = useReferralAccount(STOREFRONT_API_URL, referralSession, expireReferralSession);
+  const publicReferralProgram = useReferralProgram(STOREFRONT_API_URL, cashbackView !== null || checkoutOpen);
+  const referralProgram = referral.account?.program ?? publicReferralProgram;
+  const bonusBalance = referral.account?.balance ?? 0;
+  const bonusCap = referralProgram
+    ? Math.min(bonusBalance, Math.floor((cartTotal * Math.min(100, Math.max(0, referralProgram.maxBonusPaymentPercent))) / 100))
+    : 0;
+  const bonusSpend = useBonuses ? bonusCap : 0;
+  const payableTotal = Math.max(0, cartTotal - bonusSpend);
+  const cashbackViewRef = useRef<CashbackView | null>(null);
+  const referralLinkVisit = useRef(false);
+  const referralAutoApply = useRef("");
+  useEffect(() => { cashbackViewRef.current = cashbackView; }, [cashbackView]);
+
+  // An invitation link (?ref=CODE) keeps the friend's code until the visitor signs in.
+  const urlReferralCode = normalizeReferralCode(searchParams.get("ref") || "");
+  useEffect(() => {
+    queueMicrotask(() => {
+      const fromLink = isReferralCode(urlReferralCode) ? urlReferralCode : "";
+      let signedIn = false;
+      if (fromLink) {
+        storeReferralCode(fromLink);
+        referralLinkVisit.current = true;
+        const url = new URL(window.location.href);
+        url.searchParams.delete("ref");
+        window.history.replaceState(window.history.state, "", url);
+        try {
+          signedIn = Boolean(readPhoneAuthSession(window.localStorage.getItem(PHONE_AUTH_SESSION_STORAGE_KEY)));
+        } catch {
+          // Without storage the visitor is treated as a guest.
+        }
+      }
+      setReferralCodeSuggestion(fromLink || readStoredReferralCode());
+      if (fromLink && !signedIn) setCashbackView("code");
+    });
+  }, [urlReferralCode]);
+
+  const referralAccount = referral.account;
+  const applyReferralCode = referral.apply;
+  useEffect(() => {
+    if (!referralAccount) return;
+    const code = readStoredReferralCode();
+    if (!code || referralAutoApply.current === code) return;
+    if (!referralAccount.canApplyCode || code === referralAccount.code) {
+      clearStoredReferralCode();
+      queueMicrotask(() => setReferralCodeSuggestion(""));
+      return;
+    }
+    referralAutoApply.current = code;
+    void applyReferralCode(code)
+      .then(() => {
+        clearStoredReferralCode();
+        setReferralCodeSuggestion("");
+        setReferralCodeNotice("");
+        if (cashbackViewRef.current !== null || referralLinkVisit.current) setCashbackView("applied");
+      })
+      .catch((error: unknown) => {
+        const status = (error as { status?: number }).status ?? 0;
+        if (status >= 400 && status < 500 && status !== 401) clearStoredReferralCode();
+        setReferralCodeNotice(error instanceof Error ? error.message : t("Не удалось применить промокод"));
+        if (cashbackViewRef.current !== null || referralLinkVisit.current) setCashbackView("code");
+      });
+  }, [applyReferralCode, referralAccount]);
 
   const scrollToCatalogCategory = (slug: string) => {
     if (categorySlug) return;
@@ -1467,6 +1542,23 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
     setTurnstileToken("");
     setTurnstileResetKey((current) => current + 1);
     setPhoneAuthOpen(true);
+  };
+
+  const requireCashbackLogin = (next: CashbackView) => {
+    setPendingCashbackView(next);
+    setPhoneAuthMethod("choose");
+    setPhoneCodeRequested(false);
+    setPhoneCode("");
+    setPhoneAuthMessage("");
+    setPhoneAuthPurpose("cashback");
+    setTurnstileToken("");
+    setTurnstileResetKey((current) => current + 1);
+    setPhoneAuthOpen(true);
+  };
+
+  const changeCashbackView = (next: CashbackView | null) => {
+    setCashbackView(next);
+    if (next !== "code") setReferralCodeNotice("");
   };
 
   const createCheckoutAttempt = () => {
@@ -1681,6 +1773,13 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       setMenuOpen(true);
       return;
     }
+    if (phoneAuthPurpose === "cashback") {
+      const next = pendingCashbackView ?? "home";
+      setPendingCashbackView(null);
+      // A friend's code typed before signing in is applied as soon as the account loads.
+      setCashbackView(next === "code" && readStoredReferralCode() ? "home" : next);
+      return;
+    }
     continueToCheckout();
   };
 
@@ -1760,6 +1859,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
           intercom: checkoutForm.intercom.trim(),
           comment: checkoutForm.comment.trim(),
           paymentMethod: checkoutForm.paymentMethod,
+          ...(bonusSpend > 0 ? { bonusAmount: bonusSpend } : {}),
           utensilsCount: noUtensils ? 0 : utensilsCount,
           noUtensils,
           kitItems: cartKitItems.map((item) => ({
@@ -1793,6 +1893,8 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       }
       setPlacedOrder(body as PlacedOrder);
       setProfileRefreshIndex((current) => current + 1);
+      setUseBonuses(false);
+      referral.reload();
       setPhoneCode("");
       setPhoneCodeRequested(false);
       setPhoneAuthMethod("choose");
@@ -2078,12 +2180,12 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   }, [catalogCategories, storyGroups]);
 
   useEffect(() => {
-    const locked = Boolean(selected || compositionOpen || addressOpen || cartOpen || cartKitOpen || deliveryInfoOpen || phoneAuthOpen || checkoutOpen || promoOpen || menuOpen || cityPickerOpen || selectedProfileOrder);
+    const locked = Boolean(selected || compositionOpen || addressOpen || cartOpen || cartKitOpen || deliveryInfoOpen || phoneAuthOpen || checkoutOpen || promoOpen || menuOpen || cityPickerOpen || selectedProfileOrder || cashbackView);
     if (!locked) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
-  }, [selected, compositionOpen, addressOpen, cartOpen, cartKitOpen, deliveryInfoOpen, phoneAuthOpen, checkoutOpen, promoOpen, menuOpen, cityPickerOpen, selectedProfileOrder]);
+  }, [selected, compositionOpen, addressOpen, cartOpen, cartKitOpen, deliveryInfoOpen, phoneAuthOpen, checkoutOpen, promoOpen, menuOpen, cityPickerOpen, selectedProfileOrder, cashbackView]);
 
   useEffect(() => {
     if (categorySlug) return;
@@ -2204,6 +2306,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
               <div className={`delivery-status${orderingClosed ? " closed" : ""}`}><strong>{orderingClosed ? t("Закрыто") : deliveryType === "pickup" ? t("Самовывоз") : t("Доставка")}</strong><small>{orderingClosed ? deliveryAvailability.opensLabel : deliveryType === "pickup" ? t("~40 минут") : t("от ~45 минут")}</small></div>
             </div>
           </div>
+          <button type="button" className="cashback-button" onClick={() => changeCashbackView("home")}><BonusCoin /><span>{t("Кешбэк")}</span></button>
           <button className="cart-button" onClick={() => setCartOpen(true)}>{t("Корзина")}{cartCount > 0 ? <> <NumberTicker value={cartTotal} format={money} /></> : ""}</button>
         </header>
 
@@ -2348,6 +2451,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
                   </div>
                   <nav className="profile-account-menu" aria-label={t("Разделы профиля")}>
                     <button type="button" onClick={() => { setProfileOrderTab("active"); setProfileSection("orders"); }}><Icon path={mdiShoppingOutline} size={1} aria-hidden="true" /><b>{t("Мои заказы")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => { setMenuOpen(false); changeCashbackView("home"); }}><Icon path={mdiWalletOutline} size={1} aria-hidden="true" /><b>{t("Кешбэк и бонусы")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></button>
                     <button type="button" onClick={() => setProfileSection("settings")}><Icon path={mdiCogOutline} size={1} aria-hidden="true" /><b>{t("Настройки")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></button>
                     <a href={supportHref}><Icon path={mdiMessageReplyTextOutline} size={1} aria-hidden="true" /><b>{t("Поддержка")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></a>
                     <a href="/about"><Icon path={mdiInformationOutline} size={1} aria-hidden="true" /><b>{t("О нас")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></a>
@@ -2651,7 +2755,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
                   <i><em style={{ width: `${Math.min(100, (profileOrderDetail.posProgress.itemsReady / profileOrderDetail.posProgress.itemsTotal) * 100)}%` }} /></i>
                   {profileOrderDetail.posProgress.itemsRejected > 0 ? <small>{t("Отклонено: ")}{profileOrderDetail.posProgress.itemsRejected}</small> : null}
                 </section> : null}
-              <section className="order-details-section order-items-section"><h3>{t("Состав заказа")}</h3>{profileOrderDetail.items.map((item, index) => <div className={`order-detail-line${item.posStatus === "rejected" ? " rejected" : ""}`} key={`${item.productName}-${index}`}><i className="order-item-quantity">{item.quantity}</i><span><b>{item.productName}</b>{item.modifierSnapshots?.length ? <small>{item.modifierSnapshots.map((modifier) => `${modifier.itemName} ×${modifier.quantity}`).join(", ")}</small> : null}{item.posStatus ? <small className={`kitchen-item-status status-${item.posStatus}`}>{item.posStatus === "ready" ? t("Готово") : item.posStatus === "cooking" ? t("Готовится{0}", { "0": item.posReadyQuantity ? t(" \u00B7 готово {0}", { "0": item.posReadyQuantity }) : "" }) : item.posStatus === "rejected" ? t("Отклонено{0}", { "0": item.posRejectReason ? `: ${item.posRejectReason}` : "" }) : item.posStatus === "accepted" ? t("Принято кухней") : t("Ожидает кухню")}</small> : null}</span><strong>{money(item.lineTotal)}</strong></div>)}<div className="order-detail-total"><span>{t("Итого")}</span><b>{money(profileOrderDetail.total)}</b></div></section>
+              <section className="order-details-section order-items-section"><h3>{t("Состав заказа")}</h3>{profileOrderDetail.items.map((item, index) => <div className={`order-detail-line${item.posStatus === "rejected" ? " rejected" : ""}`} key={`${item.productName}-${index}`}><i className="order-item-quantity">{item.quantity}</i><span><b>{item.productName}</b>{item.modifierSnapshots?.length ? <small>{item.modifierSnapshots.map((modifier) => `${modifier.itemName} ×${modifier.quantity}`).join(", ")}</small> : null}{item.posStatus ? <small className={`kitchen-item-status status-${item.posStatus}`}>{item.posStatus === "ready" ? t("Готово") : item.posStatus === "cooking" ? t("Готовится{0}", { "0": item.posReadyQuantity ? t(" \u00B7 готово {0}", { "0": item.posReadyQuantity }) : "" }) : item.posStatus === "rejected" ? t("Отклонено{0}", { "0": item.posRejectReason ? `: ${item.posRejectReason}` : "" }) : item.posStatus === "accepted" ? t("Принято кухней") : t("Ожидает кухню")}</small> : null}</span><strong>{money(item.lineTotal)}</strong></div>)}{profileOrderDetail.bonusPaid ? <div className="order-detail-bonus"><span>{t("Оплачено бонусами")}</span><b>−{money(profileOrderDetail.bonusPaid)}</b></div> : null}<div className="order-detail-total"><span>{t("Итого")}</span><b>{money(profileOrderDetail.total)}</b></div></section>
               <section className="order-details-section"><h3>{profileOrderDetail.deliveryType === "pickup" ? t("Самовывоз") : t("Доставка")}</h3><div className="order-info-row"><Icon path={mdiMapMarkerOutline} size={0.84} aria-hidden="true" /><span><p className="order-destination">{profileOrderDetail.address || t("Адрес не указан")}</p>{[profileOrderDetail.apartment && t("кв. {0}", { "0": profileOrderDetail.apartment }), profileOrderDetail.entrance && t("подъезд {0}", { "0": profileOrderDetail.entrance }), profileOrderDetail.floor && t("этаж {0}", { "0": profileOrderDetail.floor })].filter(Boolean).length ? <small className="order-destination-details">{[profileOrderDetail.apartment && t("кв. {0}", { "0": profileOrderDetail.apartment }), profileOrderDetail.entrance && t("подъезд {0}", { "0": profileOrderDetail.entrance }), profileOrderDetail.floor && t("этаж {0}", { "0": profileOrderDetail.floor })].filter(Boolean).join(", ")}</small> : null}</span></div>{profileOrderDetail.comment ? <p className="order-comment">{t("Комментарий: ")}{profileOrderDetail.comment}</p> : null}</section>
               <section className="order-details-section"><h3>{t("Оплата и комплектация")}</h3><div className="order-info-row"><Icon path={mdiWalletOutline} size={0.84} aria-hidden="true" /><span><p className="order-destination">{profileOrderDetail.paymentMethod === "cash" ? t("Наличными") : t("Картой")}</p><small className="order-destination-details">{profileOrderDetail.noUtensils ? t("Без палочек") : t("Палочки: {0}", { "0": profileOrderDetail.utensilsCount })}</small><span className="order-kit-detail">{orderKitItemsForDisplay(profileOrderDetail.kitItems).filter((item) => item.quantity > 0).map((item) => <small key={item.id}>{t(item.name)}: {item.quantity}</small>)}</span></span></div></section>
               <a className="order-support-button" href={supportHref}><Icon path={mdiPhoneOutline} size={0.84} aria-hidden="true" />{t("Связаться с поддержкой")}</a>
@@ -2735,6 +2839,21 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
         </div>
       ) : null}
 
+      <CashbackCenter
+        view={cashbackView}
+        onViewChange={changeCashbackView}
+        signedIn={hasProfileSession}
+        program={publicReferralProgram}
+        account={referral.account}
+        accountLoading={referral.loading}
+        accountError={referral.error}
+        onRetry={referral.reload}
+        onRequireLogin={requireCashbackLogin}
+        onApplyCode={referral.apply}
+        suggestedCode={referralCodeSuggestion}
+        codeNotice={referralCodeNotice}
+      />
+
       {phoneAuthOpen ? (
         <div className="drawer-overlay phone-auth-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !phoneAuthBusy) setPhoneAuthOpen(false); }}>
           <aside className="phone-auth-modal" aria-label={t("Авторизация по номеру телефона")}>
@@ -2806,6 +2925,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
               <h2>{t("Заказ принят")}</h2>
               <p>{t("Номер заказа ")}<b>#{publicOrderNumber(placedOrder)}</b>{t(". Администратор скоро проверит и подтвердит его.")}</p>
               <div><span>{t("К оплате")}</span><b><NumberTicker value={placedOrder.total} format={money} /></b></div>
+              {placedOrder.bonusPaid ? <small className="checkout-success-bonus">{t("Оплачено бонусами: {0}", { "0": money(placedOrder.bonusPaid) })}</small> : null}
               <button type="button" onClick={() => { setCheckoutOpen(false); setPlacedOrder(null); }}>{t("Вернуться в меню")}</button>
             </section> : <form className="checkout-form" onSubmit={submitOrder}>
               <header className="checkout-head">
@@ -2847,6 +2967,22 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
                   <button type="button" role="radio" className={checkoutForm.paymentMethod === "card_on_delivery" ? "active" : ""} aria-checked={checkoutForm.paymentMethod === "card_on_delivery"} onClick={() => updateCheckoutField("paymentMethod", "card_on_delivery")}><Icon path={mdiCreditCardOutline} size={1.12} aria-hidden="true" /><b>{t("Картой")}</b><span className="checkout-payment-radio" aria-hidden="true"><i /></span></button>
                 </div>
 
+                {bonusBalance > 0 ? <label className={`checkout-bonus${bonusSpend > 0 ? " active" : ""}${bonusCap === 0 ? " disabled" : ""}`}>
+                  <BonusCoin />
+                  <span className="checkout-bonus-text">
+                    <b>{t("Оплатить бонусами")}</b>
+                    <small>{bonusCap === 0
+                      ? t("Бонусами сейчас нельзя оплатить этот заказ")
+                      : bonusSpend > 0
+                        ? t("Спишем {0} из {1}", { "0": money(bonusSpend), "1": money(bonusBalance) })
+                        : bonusCap < bonusBalance
+                          ? t("Можно списать {0} — до {1}% заказа", { "0": money(bonusCap), "1": referralProgram?.maxBonusPaymentPercent ?? 0 })
+                          : t("Можно списать {0}", { "0": money(bonusCap) })}</small>
+                  </span>
+                  <input type="checkbox" role="switch" checked={bonusSpend > 0} disabled={bonusCap === 0 || checkoutSubmitting} onChange={(event) => setUseBonuses(event.target.checked)} />
+                  <span className="checkout-bonus-switch" aria-hidden="true" />
+                </label> : null}
+
                 <label className="checkout-comment-field">
                   <Icon path={mdiMessageTextOutline} size={1.02} aria-hidden="true" />
                   <textarea aria-label={t("Пожелания к заказу")} value={checkoutForm.comment} onChange={(event) => updateCheckoutField("comment", event.target.value)} placeholder={t("Пожелания к заказу")} maxLength={500} />
@@ -2856,7 +2992,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
               </div>
 
               <footer className="checkout-footer">
-                <div className="checkout-total-block"><span>{t("Итого")}</span><b><NumberTicker value={cartTotal} format={money} /></b></div>
+                <div className="checkout-total-block"><span>{t("Итого")}</span><b><NumberTicker value={payableTotal} format={money} /></b>{bonusSpend > 0 ? <small>{t("Бонусами −{0}", { "0": money(bonusSpend) })}</small> : null}</div>
                 <button className="checkout-submit" type="submit" disabled={checkoutSubmitting || orderingClosed || !checkoutForm.customerName.trim() || !phoneVerificationToken}>
                   <span>{checkoutSubmitting ? t("Отправляем заказ…") : orderingClosed ? t("Кухня закрыта") : t("Заказать")}</span>
                 </button>

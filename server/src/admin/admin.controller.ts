@@ -41,6 +41,7 @@ import { AdminAuditInterceptor } from "./admin-audit.interceptor";
 import { AdminSecurityService } from "./admin-security.service";
 import { UpdateCustomerProfileDto } from "./admin-security.dto";
 import { filterAdminDashboard, filterAdminProduct, filterAdminRegion } from "./admin-payload-access";
+import { ReferralsService } from "../referrals/referrals.service";
 
 @Controller("admin")
 @UseGuards(AdminTokenGuard)
@@ -50,6 +51,7 @@ export class AdminController {
     private readonly admin: AdminService,
     private readonly eduPos: EduPosService,
     private readonly security: AdminSecurityService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   @Get("dashboard")
@@ -84,7 +86,11 @@ export class AdminController {
     @Query("limit") limit = "25",
     @Query("offset") offset = "0",
   ) {
-    return { ...await this.admin.customer(phone, region, Number(limit), Number(offset)), profile: await this.security.customerProfile(phone) };
+    return {
+      ...await this.admin.customer(phone, region, Number(limit), Number(offset)),
+      profile: await this.security.customerProfile(phone),
+      referral: await this.referrals.customerSummary(phone),
+    };
   }
 
   @Patch("customers/:phone")

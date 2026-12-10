@@ -21,6 +21,7 @@ import { CategoriesView } from "./CategoriesView";
 import { MenuWorkspace } from "./MenuWorkspace";
 import OrdersWorkspace from "./OrdersWorkspace";
 import { PromotionsWorkspace } from "./PromotionsWorkspace";
+import { ReferralsWorkspace } from "./ReferralsWorkspace";
 import { SettingsWorkspace } from "./SettingsWorkspace";
 import { UsersWorkspace } from "./UsersWorkspace";
 import { ProfileView } from "./ProfileView";
@@ -194,6 +195,7 @@ function AdminWorkspace() {
  {section === "categories" && <CategoriesView {...viewProps}/>}
  {section === "users" && <UsersWorkspace {...viewProps}/>}
  {section === "promotions" && <PromotionsWorkspace {...viewProps}/>}
+ {section === "referrals" && <ReferralsWorkspace request={request} onNotice={onNotice}/>}
  {(section === "settings" || section === "cities" || section === "hours") && <SettingsWorkspace {...viewProps} onRegionRemoved={id => { setRegions(items => items.filter(item => item.id !== id)); if (regions.find(item => item.id === id)?.slug === region) {
             const next = regions.find(item => item.id !== id);
             if (next)

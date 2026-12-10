@@ -18,6 +18,7 @@ import { normalizeOrderKitItems } from "./order-kit";
 import { DEFAULT_FREE_KIT_ITEMS, freeKitItemsForRegion } from "../catalog/cart-configuration";
 import type { OrderKitItem } from "./order-kit";
 import { aggregateProductKitItems, ProductKitValidationError } from "../catalog/product-kit";
+import { applyBonusDelta, assertOrderBonusSpend } from "../referrals/bonus-ledger";
 
 export function fingerprintRequest(dto: CreateOrderDto, legacyKitItems?: OrderKitItem[]) {
   const items = (dto.items ?? []).map((item) => ({
@@ -52,6 +53,8 @@ export function fingerprintRequest(dto: CreateOrderDto, legacyKitItems?: OrderKi
       ? dto.kitItems.map(({ id, quantity }) => ({ id, quantity })).sort((left, right) => left.id.localeCompare(right.id))
       : null),
     items,
+    // Added only when used so fingerprints of orders placed before bonuses stay unchanged.
+    ...(dto.bonusAmount ? { bonusAmount: dto.bonusAmount } : {}),
   };
   return createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
 }
@@ -66,6 +69,8 @@ function publicOrder(order: Order) {
   return {
     id: order.id,
     orderNumber: order.orderNumber,
+    subtotal: order.subtotal,
+    bonusPaid: order.bonusPaid,
     total: order.total,
     status: order.status,
     posStatus: order.posStatus,
@@ -184,6 +189,8 @@ export class OrdersService {
         }
 
         await this.phoneAuth.consumeVerification(dto.phone, dto.verificationToken, manager);
+        // Locks the customer's balance until this order and its ledger entry commit.
+        const bonusPaid = await assertOrderBonusSpend(manager, dto.phone, dto.bonusAmount ?? 0, subtotal);
 
         const order = orders.create({
           regionSlug,
@@ -207,12 +214,22 @@ export class OrdersService {
           requestFingerprint,
           externalOrderId: `NAKTA-${idempotencyKey}`,
           subtotal,
-          total: subtotal,
+          bonusPaid,
+          total: subtotal - bonusPaid,
           status: OrderStatus.NEW,
           adminConfirmedAt: null,
           items: lines,
         });
         const saved = await orders.save(order);
+        if (bonusPaid > 0) {
+          await applyBonusDelta(manager, {
+            phone: saved.phone,
+            type: "order_payment",
+            delta: -bonusPaid,
+            orderId: saved.id,
+            description: `Оплата бонусами заказа №${saved.orderNumber}`,
+          });
+        }
         // Transactional outbox: consumers cannot see this stable event until
         // the order transaction commits. Retried checkout emits no second event.
         // BIGSERIAL alone does not follow commit order. Serialize this short

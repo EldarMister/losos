@@ -669,7 +669,7 @@ test("customers can cancel only their new orders before kitchen submission", asy
 
   assert.deepEqual(
     await auth.cancelOrder(phone, token, orderId),
-    { id: orderId, status: OrderStatus.CANCELLED },
+    { id: orderId, status: OrderStatus.CANCELLED, bonusRefunded: 0 },
   );
   assert.match(statements[0].sql, /FOR UPDATE$/);
   assert.deepEqual(statements[1].parameters, [OrderStatus.CANCELLED, phone, orderId]);
@@ -721,10 +721,14 @@ test("account deletion verifies the session and removes all phone-owned profile 
   );
 
   assert.deepEqual(await auth.deleteAccount(phone, token), { deleted: true });
-  assert.deepEqual(statements.map((item) => item.parameters), [[phone], [phone], [phone]]);
-  assert.match(statements[0].sql, /DELETE FROM "orders"/);
-  assert.match(statements[1].sql, /DELETE FROM "phone_auth_challenges"/);
-  assert.match(statements[2].sql, /DELETE FROM "phone_accounts"/);
+  assert.deepEqual(statements.slice(1).map((item) => item.parameters), [[phone], [phone], [phone]]);
+  // Friends who invited this customer keep their bonus history, but only with a pseudonym of the number.
+  assert.match(statements[0].sql, /UPDATE "bonus_transactions" SET "relatedPhone"/);
+  assert.equal(statements[0].parameters[0], phone);
+  assert.match(String(statements[0].parameters[1]), /^h:[0-9a-f]+$/);
+  assert.match(statements[1].sql, /DELETE FROM "orders"/);
+  assert.match(statements[2].sql, /DELETE FROM "phone_auth_challenges"/);
+  assert.match(statements[3].sql, /DELETE FROM "phone_accounts"/);
 });
 
 test("WhatsApp webhook verifies the sender and unlocks polling", async () => {

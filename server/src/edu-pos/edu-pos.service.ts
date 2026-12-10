@@ -21,6 +21,7 @@ import { EduPosApiError, EduPosClient } from "./edu-pos.client";
 import { createOrRecoverEduPosOrder } from "./edu-pos-order-submit";
 import { buildEduPosMenuExportPayload } from "./edu-pos-menu-export";
 import { backfillOrderItemMappings } from "./edu-pos-order-mapping";
+import { refundCancelledOrderBonus } from "../referrals/bonus-ledger";
 import {
   canSyncOrderWithEduPos,
   EDU_POS_SUBMITTABLE_ORDER_STATUSES,
@@ -424,7 +425,13 @@ export class EduPosService implements OnModuleInit, OnModuleDestroy {
       customerName: order.customerName,
       customerPhone: order.phone,
       deliveryAddress: order.address,
-      comment: [order.comment, `Комплектация: ${kit}`].filter(Boolean).join("\n"),
+      comment: [
+        order.comment,
+        `Комплектация: ${kit}`,
+        order.bonusPaid > 0
+          ? `Оплачено бонусами: ${order.bonusPaid} сом. К оплате: ${order.total} сом из ${order.subtotal} сом`
+          : "",
+      ].filter(Boolean).join("\n"),
       items: order.items.map((item) => {
         if (!item.posDishId) throw new Error(`Order item ${item.id} has no EDU POS dish mapping`);
         const modifiers = item.modifierSnapshots
@@ -484,6 +491,10 @@ export class EduPosService implements OnModuleInit, OnModuleDestroy {
       order.adminConfirmedAt = order.adminConfirmedAt ?? new Date();
     }
     await this.orders.save(order);
+    if (order.status === OrderStatus.CANCELLED && order.bonusPaid > 0) {
+      // Idempotent: repeated polls of a rejected order refund its bonuses once.
+      await this.orders.manager.transaction((manager) => refundCancelledOrderBonus(manager, order.id));
+    }
 
     for (const item of order.items) {
       const posItem = pos.items.find((candidate) => candidate.dishId === item.posDishId

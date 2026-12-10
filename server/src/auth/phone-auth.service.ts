@@ -29,6 +29,7 @@ import { OrderStatus } from "../orders/order.enums";
 import { PhoneAuthChallenge } from "./phone-auth.entity";
 import { WhatsappCloudService } from "./whatsapp-cloud.service";
 import { CaptchaVerificationService } from "./captcha-verification.service";
+import { anonymizeReferralPhone, refundCancelledOrderBonus } from "../referrals/bonus-ledger";
 
 const CODE_TTL_MS = 5 * 60_000;
 const WHATSAPP_CODE_TTL_MS = 10 * 60_000;
@@ -349,7 +350,7 @@ export class PhoneAuthService {
   async orderDetails(phone: string, verificationToken: string, id: string) {
     await this.requireAccount(phone, verificationToken);
     const [order] = await this.challenges.manager.query(`
-      SELECT "id", "orderNumber", "total", "subtotal", "status", "deliveryType", "createdAt", "address",
+      SELECT "id", "orderNumber", "total", "subtotal", "bonusPaid", "status", "deliveryType", "createdAt", "address",
         "apartment", "entrance", "floor", "intercom", "comment", "utensilsCount", "noUtensils", "kitItems", "paymentMethod",
         "externalOrderId", "posOrderNumber", "posStatus", "posSyncStatus", "posItemsTotal", "posItemsReady", "posItemsRejected", "posLastSyncAt"
       FROM "orders"
@@ -360,6 +361,7 @@ export class PhoneAuthService {
       orderNumber: number;
       total: number;
       subtotal: number;
+      bonusPaid: number;
       status: OrderStatus;
       deliveryType: string;
       createdAt: Date;
@@ -450,7 +452,8 @@ export class PhoneAuthService {
         SET "status" = $1, "updatedAt" = CURRENT_TIMESTAMP
         WHERE "phone" = $2 AND "id" = $3
       `, [OrderStatus.CANCELLED, phone, id]);
-      return { id: order.id, status: OrderStatus.CANCELLED };
+      const bonusRefunded = await refundCancelledOrderBonus(manager, order.id);
+      return { id: order.id, status: OrderStatus.CANCELLED, bonusRefunded };
     });
   }
 
@@ -459,6 +462,8 @@ export class PhoneAuthService {
     await this.accounts.manager.transaction(async (manager) => {
       // Orders are part of the profile identity in this project. Removing them
       // prevents a later sign-in with the same number from restoring deleted data.
+      // Other customers' bonus history keeps only a pseudonym of this number.
+      await anonymizeReferralPhone(manager, phone);
       await manager.query(`DELETE FROM "orders" WHERE "phone" = $1`, [phone]);
       await manager.query(`DELETE FROM "phone_auth_challenges" WHERE "phone" = $1`, [phone]);
       // Device push tokens are removed by the account foreign-key cascade.

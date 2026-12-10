@@ -30,7 +30,7 @@ test("all website translations preserve their arguments", () => {
 });
 test("all storefront UI messages have translations, and assets and matching rules stay unmodified", () => {
   let count = 0;
-  for (const file of ["Storefront.tsx", "YandexDeliveryMap.tsx", "TurnstileWidget.tsx", "SiteLanguageSelector.tsx"]) {
+  for (const file of ["Storefront.tsx", "CashbackCenter.tsx", "YandexDeliveryMap.tsx", "TurnstileWidget.tsx", "SiteLanguageSelector.tsx"]) {
     const path = resolve(__dirname, "../../app/components", file);
     const source = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true);
     function visit(node: ts.Node) {

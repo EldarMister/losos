@@ -17,6 +17,7 @@ export const PERMISSION_CATALOG = [
   section("cities", "Города и точки выдачи", ["view", "create", "edit", "delete"]),
   section("hours", "Время работы", ["view", "edit"]),
   section("customers", "Клиенты", ["view", "edit"]),
+  section("referrals", "Реферальная программа", ["view", "edit"]),
   section("analytics", "Аналитика", ["view", "export"]),
   section("settings", "Настройки", ["view", "edit"]),
   section("integrations", "Интеграции", ["view", "edit", "export"]),

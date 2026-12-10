@@ -85,6 +85,10 @@ export class Order {
   @Column({ type: "int" })
   total!: number;
 
+  /** Part of the subtotal paid with referral bonuses; total is what the customer pays. */
+  @Column({ type: "int", default: 0 })
+  bonusPaid!: number;
+
   @Index()
   @Column({ type: "varchar", length: 30, default: OrderStatus.NEW })
   status!: OrderStatus;

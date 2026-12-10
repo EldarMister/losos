@@ -3,7 +3,7 @@ import { translateAdmin as t } from "./i18n/store";
 import { useAdminLanguage } from "./i18n/react";
 
 import Image from "next/image";
-import { LayoutDashboard, ShoppingBag, UtensilsCrossed, Layers3, SlidersHorizontal, Package, MapPin, Clock3, Users, UserCog, ChartNoAxesCombined, Settings2, BadgePercent, LogOut, UserRound, EllipsisVertical, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, UtensilsCrossed, Layers3, SlidersHorizontal, Package, MapPin, Clock3, Users, UserCog, ChartNoAxesCombined, Settings2, BadgePercent, Gift, LogOut, UserRound, EllipsisVertical, type LucideIcon } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "./ui/sidebar";
 import { useAdminAccess } from "./admin-access";
 import type { AdminSection } from "./admin-types";
@@ -31,6 +31,11 @@ export const adminSections: Array<{
         }, get description() {
             return t("Клиенты и история заказов");
         }, permission: "customers.view", group: "Работа", icon: Users },
+    { id: "referrals", get label() {
+            return t("Рефералы");
+        }, get description() {
+            return t("Промокоды, приглашения и бонусы");
+        }, permission: "referrals.view", group: "Работа", icon: Gift },
     { id: "menu", get label() {
             return t("Товары");
         }, get description() {

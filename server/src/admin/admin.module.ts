@@ -12,6 +12,7 @@ import { AdminSecurityModule } from "./admin-security.module";
 import { PushNotificationsModule } from "../notifications/push-notifications.module";
 import { PickupLocation } from "../catalog/pickup-location.entity";
 import { EduPosModule } from "../edu-pos/edu-pos.module";
+import { ReferralsModule } from "../referrals/referrals.module";
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { EduPosModule } from "../edu-pos/edu-pos.module";
     ]),
     PushNotificationsModule,
     EduPosModule,
+    ReferralsModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],

@@ -89,6 +89,18 @@ export class PushNotificationsService {
     });
   }
 
+  async sendReferralReward(phone: string, amount: number, kind: "referrer" | "invitee") {
+    return this.send(phone, {
+      sound: "default",
+      title: kind === "referrer" ? `+${amount} бонусов за друга` : `+${amount} приветственных бонусов`,
+      body: kind === "referrer"
+        ? "Ваш друг сделал первый заказ. Бонусами можно оплатить часть следующего заказа."
+        : "Спасибо за заказ по промокоду друга. Бонусами можно оплатить часть следующего заказа.",
+      data: { url: "naktasushi://cashback", kind: "referral_reward" },
+      channelId: "orders",
+    });
+  }
+
   private async send(
     phone: string,
     content: {

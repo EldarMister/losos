@@ -12,6 +12,7 @@ export type AdminSection =
   | "categories"
   | "users"
   | "promotions"
+  | "referrals"
   | "settings";
 
 export type OrderStatus =
@@ -67,6 +68,7 @@ export type AdminOrder = {
   includedKitItems?: OrderKitItem[];
   paymentMethod: "cash" | "card" | "online";
   subtotal: number;
+  bonusPaid?: number;
   total: number;
   status: OrderStatus;
   createdAt: string;
@@ -239,6 +241,72 @@ export type CustomerOrderSummary = {
 export type CustomerDetail = Customer & {
   regionSlug: string;
   orders: CustomerOrderSummary[];
+  referral?: CustomerReferralSummary | null;
+};
+
+export type CustomerReferralSummary = {
+  code: string | null;
+  balance: number;
+  referredByPhone: string | null;
+  invited: number;
+  ordered: number;
+  rewarded: number;
+  earned: number;
+};
+
+export type ReferralSettings = {
+  enabled: boolean;
+  referrerBonus: number;
+  inviteeBonus: number;
+  minOrderAmount: number;
+  maxBonusPaymentPercent: number;
+  updatedBy?: string;
+  updatedAt?: string | null;
+};
+
+export type ReferralListItem = {
+  phone: string;
+  name: string;
+  code: string | null;
+  balance: number;
+  invited: number;
+  ordered: number;
+  earned: number;
+  lastInvitedAt: string | null;
+};
+
+export type ReferralSummary = {
+  referrers: number;
+  invited: number;
+  ordered: number;
+  issued: number;
+  spent: number;
+  outstanding: number;
+};
+
+export type ReferralInviteeStatus = "registered" | "pending" | "ordered" | "rewarded";
+
+export type BonusTransaction = {
+  id: string;
+  type: "referral_reward" | "welcome_bonus" | "order_payment" | "order_refund" | "admin_adjustment";
+  delta: number;
+  balanceAfter: number;
+  description: string;
+  orderId: string | null;
+  relatedPhone?: string | null;
+  actorName?: string | null;
+  createdAt: string;
+};
+
+export type ReferralDetail = {
+  phone: string;
+  name: string;
+  code: string | null;
+  balance: number;
+  referredBy: { phone: string; name: string; code: string | null; at: string | null } | null;
+  stats: { invited: number; ordered: number; rewarded: number; earned: number };
+  invitees: Array<{ phone: string; name: string; referredAt: string | null; completedOrders: number; activeOrders: number; reward: number | null; status: ReferralInviteeStatus }>;
+  history: BonusTransaction[];
 };
 
 export type AdminRequest = <T>(path: string, init?: RequestInit) => Promise<T>;

@@ -532,7 +532,11 @@ export default function OrdersWorkspace({ region, request, onNotice }: OrdersWor
                     <div className="grid gap-2 bg-muted/50 p-4 text-sm">
                       <div className="flex justify-between gap-4 text-muted-foreground"><span>{t("Оплата")}</span><span>{paymentLabel(selectedOrder.paymentMethod)}</span></div>
                       <div className="flex justify-between gap-4 text-muted-foreground"><span>{t("Приборы")}</span><span>{selectedOrder.noUtensils ? t("Не нужны") : t("{0} шт.", { "0": selectedOrder.utensilsCount })}</span></div>
-                      <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-semibold text-foreground"><span>{t("Итого")}</span><span>{formatMoney(selectedOrder.total)}</span></div>
+                      {selectedOrder.bonusPaid ? <>
+                        <div className="flex justify-between gap-4 text-muted-foreground"><span>{t("Сумма заказа")}</span><span>{formatMoney(selectedOrder.subtotal)}</span></div>
+                        <div className="flex justify-between gap-4 font-medium text-primary"><span>{t("Оплачено бонусами")}</span><span>−{formatMoney(selectedOrder.bonusPaid)}</span></div>
+                      </> : null}
+                      <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-semibold text-foreground"><span>{selectedOrder.bonusPaid ? t("К оплате") : t("Итого")}</span><span>{formatMoney(selectedOrder.total)}</span></div>
                     </div>
                   </div>
                 </Card>
