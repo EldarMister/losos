@@ -73,7 +73,9 @@
 .cashback-sheet { position: relative; width: 100%; height: calc(100% - 44px); display: flex; flex-direction: column; padding: 12px 18px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; border-radius: 26px 26px 0 0; background: #f9f9f9; animation: cashback-rise .24s cubic-bezier(.2,.8,.2,1); }
 .cashback-sheet-layer.compact { padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 .cashback-sheet-layer.compact .cashback-sheet { height: auto; max-height: calc(100% - 24px); padding: 12px 20px 20px; border-radius: 28px; background: #fff; text-align: center; }
-.cashback-grabber { display: block; flex: 0 0 auto; width: 40px; height: 4px; margin: 0 auto 26px; border-radius: 2px; background: #dcdce0; }
+.cashback-sheet { touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
+.cashback-sheet input, .cashback-sheet output { user-select: text; -webkit-user-select: text; }
+.cashback-grabber { display: block; cursor: grab; flex: 0 0 auto; width: 40px; height: 4px; margin: 0 auto 26px; border-radius: 2px; background: #dcdce0; }
 .cashback-sheet-layer.compact .cashback-grabber { margin-bottom: 18px; }
 .cashback-sheet h3 { margin: 0 0 24px; color: #2f2f35; font-size: 22px; line-height: 28px; font-weight: 700; text-align: center; }
 .cashback-sheet .cashback-badge { width: 66px; height: 66px; margin: 6px auto 0; filter: drop-shadow(0 8px 14px rgba(248,73,1,.25)); }

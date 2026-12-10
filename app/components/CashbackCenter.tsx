@@ -4,7 +4,7 @@ import { useSiteLanguage } from "../lib/site-i18n/react";
 
 import { Icon } from "@mdi/react";
 import { mdiArrowLeft, mdiCheckCircle, mdiChevronRight, mdiContentCopy, mdiGiftOutline, mdiLinkVariant, mdiTicketPercentOutline } from "@mdi/js";
-import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import "./cashback.css";
 
 export type ReferralProgram = {
@@ -239,6 +239,72 @@ type CashbackCenterProps = {
   codeNotice?: string;
 };
 
+type SheetDrag = { pointerId: number; startY: number; dy: number; lastY: number; lastTime: number; velocity: number };
+
+// Lets a bottom sheet be pulled down by its body and dismissed, like a native sheet.
+function useSheetDrag(onDismiss: () => void, locked: boolean) {
+  const layerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<SheetDrag | null>(null);
+  const sheetOf = () => layerRef.current?.querySelector<HTMLElement>(".cashback-sheet") ?? null;
+
+  const reset = (sheet: HTMLElement) => {
+    sheet.style.transition = "transform .22s cubic-bezier(.2,.8,.2,1)";
+    sheet.style.transform = "";
+    if (layerRef.current) layerRef.current.style.backgroundColor = "";
+    window.setTimeout(() => { sheet.style.transition = ""; }, 230);
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (locked || event.button !== 0) return;
+    const sheet = sheetOf();
+    const target = event.target as HTMLElement;
+    if (!sheet || !sheet.contains(target) || sheet.scrollTop > 0) return;
+    if (target.closest("input, textarea, select, button, a, label, output")) return;
+    dragRef.current = { pointerId: event.pointerId, startY: event.clientY, dy: 0, lastY: event.clientY, lastTime: event.timeStamp, velocity: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    sheet.style.transition = "none";
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const sheet = sheetOf();
+    if (!drag || !sheet || drag.pointerId !== event.pointerId) return;
+    const raw = event.clientY - drag.startY;
+    // Upward pulls get a small resistance instead of moving freely.
+    const dy = raw > 0 ? raw : raw / 6;
+    const elapsed = Math.max(1, event.timeStamp - drag.lastTime);
+    drag.velocity = (event.clientY - drag.lastY) / elapsed;
+    drag.lastY = event.clientY;
+    drag.lastTime = event.timeStamp;
+    drag.dy = dy;
+    sheet.style.transform = `translateY(${dy}px)`;
+    const progress = Math.min(1, Math.max(0, dy) / Math.max(1, sheet.offsetHeight));
+    if (layerRef.current) layerRef.current.style.backgroundColor = `rgba(17,17,17,${(0.38 * (1 - progress)).toFixed(3)})`;
+  };
+
+  const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const sheet = sheetOf();
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (!sheet) return;
+    const shouldClose = event.type === "pointerup" && (drag.dy > Math.min(140, sheet.offsetHeight * 0.3) || (drag.dy > 24 && drag.velocity > 0.5));
+    if (!shouldClose) {
+      reset(sheet);
+      return;
+    }
+    sheet.style.transition = "transform .2s ease-in";
+    sheet.style.transform = `translateY(${sheet.offsetHeight + 40}px)`;
+    if (layerRef.current) {
+      layerRef.current.style.transition = "background-color .2s ease-in";
+      layerRef.current.style.backgroundColor = "rgba(17,17,17,0)";
+    }
+    window.setTimeout(onDismiss, 190);
+  };
+
+  return { ref: layerRef, onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd };
+}
+
 export function CashbackCenter({
   view,
   onViewChange,
@@ -260,6 +326,7 @@ export function CashbackCenter({
   const [codeBusy, setCodeBusy] = useState(false);
   const [shareStatus, setShareStatus] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const sheetDrag = useSheetDrag(() => onViewChange("home"), codeBusy);
   const open = view !== null;
   const sheet = view && view !== "home" ? view : null;
   // The code field is prefilled each time its sheet opens, including from an invitation link.
@@ -440,7 +507,7 @@ export function CashbackCenter({
         <button type="button" className="cashback-primary" onClick={() => openSheet("share")}>{t("Пригласить друзей")}</button>
       </footer> : null}
 
-      {sheet ? <div className={`cashback-sheet-layer${sheet === "bonuses" || sheet === "applied" ? " compact" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) closeSheet(); }}>
+      {sheet ? <div {...sheetDrag} className={`cashback-sheet-layer${sheet === "bonuses" || sheet === "applied" ? " compact" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) closeSheet(); }}>
         {sheet === "code" ? <form className="cashback-sheet" role="dialog" aria-modal="true" aria-labelledby="cashback-code-title" onSubmit={submitCode}>
           <span className="cashback-grabber" aria-hidden="true" />
           <h3 id="cashback-code-title">{t("Введите промокод")}</h3>
