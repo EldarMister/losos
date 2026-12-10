@@ -60,8 +60,8 @@ export function AdminLogin({ onLogin, notice }: {
     <div className="absolute top-4 right-4"><AdminLanguageMenu /></div>
     <div className="flex w-full max-w-sm flex-col gap-6">
       <div className="flex items-center gap-2 self-center font-medium">
-        <Image src="/admin/app-icon.png" alt={t("Накта суши")} width={36} height={36} style={{ width: 36, height: 36 }}/>
-        <span>NAKTA</span>
+        <Image src="/admin/app-icon.png" alt={t("TOTOSUSHI")} width={36} height={36} style={{ width: 36, height: 36 }}/>
+        <span>TOTOSUSHI</span>
       </div>
       <Card>
         <CardHeader className="pb-2 text-center">

@@ -202,11 +202,11 @@ export const messages: Record<string, Translations> = {
     "en": "Could not sign in",
     "kk": "Жүйеге кіру мүмкін болмады"
   },
-  "Накта суши": {
-    "ky": "Накта суши",
-    "uz": "Nakta Sushi",
-    "en": "Nakta Sushi",
-    "kk": "Накта суши"
+  "TOTOSUSHI": {
+    "ky": "TOTOSUSHI",
+    "uz": "TOTOSUSHI",
+    "en": "TOTOSUSHI",
+    "kk": "TOTOSUSHI"
   },
   "Создать первого владельца": {
     "ky": "Биринчи ээсин түзүү",
@@ -1348,11 +1348,11 @@ export const messages: Record<string, Translations> = {
     "en": "Could not configure notifications",
     "kk": "Хабарландыруларды баптау мүмкін болмады"
   },
-  "В Safari откройте «Поделиться» → «На экран Домой». Затем запускайте NAKTA с экрана Домой.": {
-    "ky": "Safari браузеринде «Бөлүшүү» → «Башкы экранга кошуу» тандаңыз. Андан кийин NAKTAны башкы экрандан ачыңыз.",
-    "uz": "Safari’da «Ulashish» → «Bosh ekranga qo‘shish»ni tanlang. Keyin NAKTAni bosh ekrandan oching.",
-    "en": "In Safari, choose Share → Add to Home Screen, then launch NAKTA from your home screen.",
-    "kk": "Safari-де «Бөлісу» → «Басты экранға қосу» таңдаңыз. Содан кейін NAKTA-ны басты экраннан ашыңыз."
+  "В Safari откройте «Поделиться» → «На экран Домой». Затем запускайте TOTOSUSHI с экрана Домой.": {
+    "ky": "Safari браузеринде «Бөлүшүү» → «Башкы экранга кошуу» тандаңыз. Андан кийин TOTOSUSHIни башкы экрандан ачыңыз.",
+    "uz": "Safari’da «Ulashish» → «Bosh ekranga qo‘shish»ni tanlang. Keyin TOTOSUSHI’ni bosh ekrandan oching.",
+    "en": "In Safari, choose Share → Add to Home Screen, then launch TOTOSUSHI from your home screen.",
+    "kk": "Safari-де «Бөлісу» → «Басты экранға қосу» таңдаңыз. Содан кейін TOTOSUSHI-ді басты экраннан ашыңыз."
   },
   "Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран», если этот пункт доступен.": {
     "ky": "Браузердин менюсунан «Колдонмону орнотуу» же «Башкы экранга кошуу» жеткиликтүү болсо, тандаңыз.",

@@ -1,5 +1,5 @@
-/* NAKTA admin only. Never cache API responses or personalized HTML. */
-const VERSION = "nakta-admin-static-v3";
+/* TOTOSUSHI admin only. Never cache API responses or personalized HTML. */
+const VERSION = "nakta-admin-static-v4";
 const STATIC = ["/admin/offline.html", "/admin/app-icon.png", "/admin/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -85,7 +85,7 @@ self.addEventListener("push", (event) => {
     let data;
     try { data = event.data?.json(); } catch { return; }
     if (!data?.eventId || !data?.orderId || !await claimPush(data.eventId)) return;
-    await self.registration.showNotification("Новый заказ · NAKTA", {
+    await self.registration.showNotification("Новый заказ · TOTOSUSHI", {
       body: `Заказ №${Number(data.orderNumber) || ""} ожидает обработки`,
       icon: "/admin/app-icon.png", badge: "/admin/app-icon.png",
       tag: `nakta-order:${data.eventId}`, renotify: false,

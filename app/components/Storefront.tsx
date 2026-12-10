@@ -633,7 +633,7 @@ const defaultStoryGroups: StoryGroup[] = [
     pages: [{ src: "/reference-telegram-story.png" }],
   },
   {
-    title: "Накта суши — удовольствие есть",
+    title: "TOTOSUSHI — удовольствие есть",
     kind: "pleasure",
     pages: [{ src: "https://storage.yandexcloud.net/thapl-public/thapl-project172/img/shared/19fb66365769d651613e33c969235601_resize_in_box_2048_2048.jpg" }],
   },
@@ -734,7 +734,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   const supportHref = selectedRegion?.supportUrl?.trim()
     || contactPhoneHref(footerPhone);
   const footerEmail = siteContacts.email;
-  const footerCompanyName = `Накта суши © ${new Date().getFullYear()}`;
+  const footerCompanyName = `TOTOSUSHI © ${new Date().getFullYear()}`;
   const [cityOpen, setCityOpen] = useState(false);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [addressCityOpen, setAddressCityOpen] = useState(false);
@@ -2273,14 +2273,14 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
           </section>
         </div>
       ) : null}
-      <section className="brand-hero" aria-label="Salmon Lovers Club">
+      <section className="brand-hero" aria-label="TOTOSUSHI">
         <picture className="brand-main">
-          <source media="(max-width: 720px)" srcSet="/mobile-header-1600-transparent-v2.png" />
-          <img src="/desktop-header-20260726-v3.png" alt={t("Накта суши")} />
+          <source media="(max-width: 720px)" srcSet="/totosushi-header-mobile.png" />
+          <img src="/totosushi-header-desktop.png" alt="TOTOSUSHI" />
         </picture>
         <img className="brand-smile" src={encodeURI("/смайлик.webp")} alt="" aria-hidden="true" />
-        <a className="download-app download-app-nakta" href={ANDROID_APP_URL} aria-label={t("Скачайте приложение Накта суши")}>
-          <span className="app-badge-logo" aria-hidden="true"><img src="/favicon.jpg" alt="" /></span>
+        <a className="download-app download-app-nakta" href={ANDROID_APP_URL} aria-label={t("Скачайте приложение TOTOSUSHI")}>
+          <span className="app-badge-logo" aria-hidden="true"><img src="/totosushi-mark.png" alt="" /></span>
           <strong>{t("Скачайте")}<br />{t("приложение")}</strong>
         </a>
       </section>
@@ -2402,8 +2402,8 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
 
       {!categorySlug ? (
         <section className="seo-intro" aria-labelledby="seo-intro-title">
-          <h2 id="seo-intro-title">{t("Накта суши — доставка суши и роллов в Бишкеке и Оше")}</h2>
-          <p>{t("Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте Nakta Sushi.")}</p>
+          <h2 id="seo-intro-title">{t("TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше")}</h2>
+          <p>{t("Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте TOTOSUSHI.")}</p>
           <nav aria-label={t("Популярные разделы меню")}>
             <Link href="/category/rolly-2">{t("Роллы")}</Link>
             <Link href="/category/sety-2">{t("Сеты")}</Link>
@@ -2414,9 +2414,9 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
       ) : null}
 
       <footer className="footer" id="contacts">
-        <div className="footer-brand"><img className="footer-logo" src="/logo.webp" alt={t("Накта суши")} /><span>{footerCompanyName}</span></div>
-        <a className="footer-app-link footer-app-nakta" href={ANDROID_APP_URL} aria-label={t("Скачайте приложение Накта суши")}>
-          <span className="app-badge-logo" aria-hidden="true"><img src="/favicon.jpg" alt="" /></span>
+        <div className="footer-brand"><img className="footer-logo" src="/totosushi-logo.webp" alt="TOTOSUSHI" /><span>{footerCompanyName}</span></div>
+        <a className="footer-app-link footer-app-nakta" href={ANDROID_APP_URL} aria-label={t("Скачайте приложение TOTOSUSHI")}>
+          <span className="app-badge-logo" aria-hidden="true"><img src="/totosushi-mark.png" alt="" /></span>
           <strong>{t("Скачайте")}<br />{t("приложение")}</strong>
         </a>
         <div className="footer-contacts">
@@ -2456,7 +2456,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
                     <a href={supportHref}><Icon path={mdiMessageReplyTextOutline} size={1} aria-hidden="true" /><b>{t("Поддержка")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></a>
                     <a href="/about"><Icon path={mdiInformationOutline} size={1} aria-hidden="true" /><b>{t("О нас")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></a>
                   </nav>
-                  <div className="profile-menu-footer"><img src="/логотип.png" alt={t("Накта суши")} /><a href="/legal">{t("Правовая информация")}</a><small>{t("Версия 0.1.0")}</small></div>
+                  <div className="profile-menu-footer"><img src="/totosushi-logo.png" alt="TOTOSUSHI" /><a href="/legal">{t("Правовая информация")}</a><small>{t("Версия 0.1.0")}</small></div>
                 </> : null}
 
                 {profileSection === "orders" ? <>
@@ -2490,7 +2490,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
                   <a href={supportHref}><Icon path={mdiMessageReplyTextOutline} size={1} aria-hidden="true" /><b>{t("Поддержка")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></a>
                   <a href="/about"><Icon path={mdiInformationOutline} size={1} aria-hidden="true" /><b>{t("О нас")}</b><Icon path={mdiChevronRight} size={0.95} aria-hidden="true" /></a>
                 </nav>
-                <div className="profile-menu-footer"><img src="/логотип.png" alt={t("Накта суши")} /><a href="/legal">{t("Правовая информация")}</a><small>{t("Версия 0.1.0")}</small></div>
+                <div className="profile-menu-footer"><img src="/totosushi-logo.png" alt="TOTOSUSHI" /><a href="/legal">{t("Правовая информация")}</a><small>{t("Версия 0.1.0")}</small></div>
               </div>
             </>}
           </section>
@@ -2858,7 +2858,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
         <div className="drawer-overlay phone-auth-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !phoneAuthBusy) setPhoneAuthOpen(false); }}>
           <aside className="phone-auth-modal" aria-label={t("Авторизация по номеру телефона")}>
             <button className="phone-auth-close" type="button" onClick={() => setPhoneAuthOpen(false)} aria-label={t("Закрыть")}>×</button>
-            <div className="phone-auth-brand" aria-label={t("Накта суши")}><span><img src="/логотип.png" alt="" /></span><strong>{t("НАКТА")}<br />{t("СУШИ")}</strong></div>
+            <div className="phone-auth-brand" aria-label="TOTOSUSHI"><span><img src="/totosushi-mark.png" alt="" /></span><strong>TOTO<br />SUSHI</strong></div>
             <h2>{phoneCodeRequested ? t("Введите код") : t("Войдите или зарегистрируйтесь")}</h2>
             <p>{phoneCodeRequested
               ? t("Код отправлен на {0}", { "0": checkoutForm.phone })

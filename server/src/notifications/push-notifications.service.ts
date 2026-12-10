@@ -32,7 +32,7 @@ const statusCopy: Record<OrderStatus, { title: string; body: string }> = {
   },
   [OrderStatus.COMPLETED]: {
     title: "Приятного аппетита!",
-    body: "Заказ завершён. Спасибо, что выбрали Накта суши.",
+    body: "Заказ завершён. Спасибо, что выбрали TOTOSUSHI.",
   },
   [OrderStatus.CANCELLED]: {
     title: "Заказ отменён",

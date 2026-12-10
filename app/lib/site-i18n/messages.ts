@@ -904,12 +904,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "uz": "Shaxsiy kabinetga kirish",
     "kk": "Жеке кабинетке кіру"
   },
-  "Накта суши": {
-    "ru": "Накта суши",
-    "ky": "Накта суши",
-    "en": "Nakta Sushi",
-    "uz": "Nakta Sushi",
-    "kk": "Накта суши"
+  "TOTOSUSHI": {
+    "ru": "TOTOSUSHI",
+    "ky": "TOTOSUSHI",
+    "en": "TOTOSUSHI",
+    "uz": "TOTOSUSHI",
+    "kk": "TOTOSUSHI"
   },
   "Правовая информация": {
     "ru": "Правовая информация",
@@ -925,12 +925,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "uz": "Versiya",
     "kk": "Нұсқа"
   },
-  "«Накта суши» запрашивает разрешение на отправку уведомлений": {
-    "ru": "«Накта суши» запрашивает разрешение на отправку уведомлений",
-    "ky": "«Накта суши» билдирмелерди жөнөтүүгө уруксат сурайт",
-    "en": "Nakta Sushi would like to send you notifications",
-    "uz": "«Nakta Sushi» bildirishnomalar yuborishga ruxsat so‘ramoqda",
-    "kk": "«Накта суши» хабарландыру жіберуге рұқсат сұрайды"
+  "«TOTOSUSHI» запрашивает разрешение на отправку уведомлений": {
+    "ru": "«TOTOSUSHI» запрашивает разрешение на отправку уведомлений",
+    "ky": "«TOTOSUSHI» билдирмелерди жөнөтүүгө уруксат сурайт",
+    "en": "TOTOSUSHI would like to send you notifications",
+    "uz": "«TOTOSUSHI» bildirishnomalar yuborishga ruxsat so‘ramoqda",
+    "kk": "«TOTOSUSHI» хабарландыру жіберуге рұқсат сұрайды"
   },
   "Уведомления сообщат об изменении статуса заказа.": {
     "ru": "Уведомления сообщат об изменении статуса заказа.",
@@ -1604,12 +1604,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "uz": "Yoqimli ishtaha!",
     "kk": "Асыңыз дәмді болсын!"
   },
-  "Заказ завершён. Спасибо, что выбрали Накта суши.": {
-    "ru": "Заказ завершён. Спасибо, что выбрали Накта суши.",
-    "ky": "Буйрутма аткарылды. Накта сушини тандаганыңыз үчүн рахмат.",
-    "en": "Order completed. Thank you for choosing Nakta Sushi.",
-    "uz": "Buyurtma bajarildi. Nakta Sushi’ni tanlaganingiz uchun rahmat.",
-    "kk": "Тапсырыс орындалды. Накта сушиді таңдағаныңызға рақмет."
+  "Заказ завершён. Спасибо, что выбрали TOTOSUSHI.": {
+    "ru": "Заказ завершён. Спасибо, что выбрали TOTOSUSHI.",
+    "ky": "Буйрутма аткарылды. TOTOSUSHI тандаганыңыз үчүн рахмат.",
+    "en": "Order completed. Thank you for choosing TOTOSUSHI.",
+    "uz": "Buyurtma bajarildi. TOTOSUSHI’ni tanlaganingiz uchun rahmat.",
+    "kk": "Тапсырыс орындалды. TOTOSUSHI-ді таңдағаныңызға рақмет."
   },
   "Заказ отменён": {
     "ru": "Заказ отменён",
@@ -2185,12 +2185,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "uz": "Tayyor",
     "kk": "Дайын"
   },
-  "Пакет с блюдами Накта суши": {
-    "ru": "Пакет с блюдами Накта суши",
-    "ky": "Накта сушинин тамактары салынган баштык",
-    "en": "Bag of Nakta Sushi dishes",
-    "uz": "Nakta Sushi taomlari solingan paket",
-    "kk": "Накта суши тағамдары салынған пакет"
+  "Пакет с блюдами TOTOSUSHI": {
+    "ru": "Пакет с блюдами TOTOSUSHI",
+    "ky": "TOTOSUSHI тамактары салынган баштык",
+    "en": "Bag of TOTOSUSHI dishes",
+    "uz": "TOTOSUSHI taomlari solingan paket",
+    "kk": "TOTOSUSHI тағамдары салынған пакет"
   },
   "Много вкусного\nв одном месте": {
     "ru": "Много вкусного\nв одном месте",
@@ -2206,12 +2206,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "uz": "Roll, poke, sho‘rva va issiq taomlar bir joyda. Buyurtma berganingizdan keyin tayyorlaymiz.",
     "kk": "Ролл, поке, сорпа және ыстық тағамдарды бір жерге жинадық. Тапсырыс бергеннен кейін дайындаймыз."
   },
-  "Иконка приложения NAKTASUSHI": {
-    "ru": "Иконка приложения NAKTASUSHI",
-    "ky": "NAKTASUSHI колдонмосунун белгиси",
-    "en": "NAKTASUSHI app icon",
-    "uz": "NAKTASUSHI ilovasi belgisi",
-    "kk": "NAKTASUSHI қолданбасының белгішесі"
+  "Иконка приложения TOTOSUSHI": {
+    "ru": "Иконка приложения TOTOSUSHI",
+    "ky": "TOTOSUSHI колдонмосунун белгиси",
+    "en": "TOTOSUSHI app icon",
+    "uz": "TOTOSUSHI ilovasi belgisi",
+    "kk": "TOTOSUSHI қолданбасының белгішесі"
   },
   "Качественно\nи вкусно": {
     "ru": "Качественно\nи вкусно",
@@ -2227,12 +2227,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "uz": "Eng yaxshi mahsulotlar, zamonaviy tayyorlash usullari va mijozlarga g‘amxo‘rlikni tanlaymiz. Bishkek va O‘shda.",
     "kk": "Ең жақсы өнімдерді, заманауи дайындау тәсілдерін және клиентке қамқорлықты таңдаймыз. Бішкек пен Ошта."
   },
-  "Термосумка Накта суши": {
-    "ru": "Термосумка Накта суши",
-    "ky": "Накта сушинин термосумкасы",
-    "en": "Nakta Sushi insulated delivery bag",
-    "uz": "Nakta Sushi termosumkasi",
-    "kk": "Накта суши термосөмкесі"
+  "Термосумка TOTOSUSHI": {
+    "ru": "Термосумка TOTOSUSHI",
+    "ky": "TOTOSUSHI термосумкасы",
+    "en": "TOTOSUSHI insulated delivery bag",
+    "uz": "TOTOSUSHI termosumkasi",
+    "kk": "TOTOSUSHI термосөмкесі"
   },
   "Пришлём пуш\nо статусе заказа": {
     "ru": "Пришлём пуш\nо статусе заказа",
@@ -3410,12 +3410,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "en": "and delivery times",
     "kk": "жеткізу уақытын көрсету үшін"
   },
-  "Скачайте приложение Накта суши": {
-    "ru": "Скачайте приложение Накта суши",
-    "ky": "Накта суши колдонмосун жүктөп алыңыз",
-    "uz": "Nakta Sushi ilovasini yuklab oling",
-    "en": "Download the Nakta Sushi app",
-    "kk": "Накта суши қолданбасын жүктеп алыңыз"
+  "Скачайте приложение TOTOSUSHI": {
+    "ru": "Скачайте приложение TOTOSUSHI",
+    "ky": "TOTOSUSHI колдонмосун жүктөп алыңыз",
+    "uz": "TOTOSUSHI ilovasini yuklab oling",
+    "en": "Download the TOTOSUSHI app",
+    "kk": "TOTOSUSHI қолданбасын жүктеп алыңыз"
   },
   "Скачайте": {
     "ru": "Скачайте",
@@ -3550,19 +3550,19 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "en": "Quantity of {0}",
     "kk": "{0} саны"
   },
-  "Накта суши — доставка суши и роллов в Бишкеке и Оше": {
-    "ru": "Накта суши — доставка суши и роллов в Бишкеке и Оше",
-    "ky": "Накта суши — Бишкек жана Ош шаарларында суши жана ролл жеткирүү",
-    "uz": "Nakta Sushi — Bishkek va O‘shda sushi va rollar yetkazish",
-    "en": "Nakta Sushi — sushi and roll delivery in Bishkek and Osh",
-    "kk": "Накта суши — Бішкек пен Ошта суши мен ролл жеткізу"
+  "TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше": {
+    "ru": "TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше",
+    "ky": "TOTOSUSHI — Бишкек жана Ош шаарларында суши жана ролл жеткирүү",
+    "uz": "TOTOSUSHI — Bishkek va O‘shda sushi va rollar yetkazish",
+    "en": "TOTOSUSHI — sushi and roll delivery in Bishkek and Osh",
+    "kk": "TOTOSUSHI — Бішкек пен Ошта суши мен ролл жеткізу"
   },
-  "Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте Nakta Sushi.": {
-    "ru": "Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте Nakta Sushi.",
-    "ky": "Ролл, суши, сет, поке жана ысык тамактарга онлайн буйрутма бериңиз. Шаарды тандап, жеткирүү дарегин же алып кетүү пунктун көрсөтүңүз. Учурдагы меню жана баалар Nakta Sushi сайтында.",
-    "uz": "Roll, sushi, set, poke va issiq taomlarni onlayn buyurtma qiling. Shaharni, yetkazish manzilini yoki olib ketish punktini tanlang. Joriy menyu va narxlar Nakta Sushi saytida.",
-    "en": "Order rolls, sushi, sets, poke and hot dishes online. Choose a city, enter your delivery address or select a pickup location. Find the latest menu and prices on Nakta Sushi.",
-    "kk": "Ролл, суши, сет, поке және ыстық тағамдарға онлайн тапсырыс беріңіз. Қаланы, жеткізу мекенжайын немесе алып кету орнын таңдаңыз. Өзекті мәзір мен бағалар Nakta Sushi сайтында."
+  "Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте TOTOSUSHI.": {
+    "ru": "Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте TOTOSUSHI.",
+    "ky": "Ролл, суши, сет, поке жана ысык тамактарга онлайн буйрутма бериңиз. Шаарды тандап, жеткирүү дарегин же алып кетүү пунктун көрсөтүңүз. Учурдагы меню жана баалар TOTOSUSHI сайтында.",
+    "uz": "Roll, sushi, set, poke va issiq taomlarni onlayn buyurtma qiling. Shaharni, yetkazish manzilini yoki olib ketish punktini tanlang. Joriy menyu va narxlar TOTOSUSHI saytida.",
+    "en": "Order rolls, sushi, sets, poke and hot dishes online. Choose a city, enter your delivery address or select a pickup location. Find the latest menu and prices on TOTOSUSHI.",
+    "kk": "Ролл, суши, сет, поке және ыстық тағамдарға онлайн тапсырыс беріңіз. Қаланы, жеткізу мекенжайын немесе алып кету орнын таңдаңыз. Өзекті мәзір мен бағалар TOTOSUSHI сайтында."
   },
   "Популярные разделы меню": {
     "ru": "Популярные разделы меню",
@@ -4323,8 +4323,8 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
   "Введите промокод друга": { ru: "Введите промокод друга", ky: "Досуңуздун промокодун киргизиңиз", en: "Enter your friend's promo code", uz: "Do‘stingizning promokodini kiriting", kk: "Досыңыздың промокодын енгізіңіз" },
   "Нельзя применить собственный промокод": { ru: "Нельзя применить собственный промокод", ky: "Өз промокодуңузду колдонууга болбойт", en: "You can't apply your own promo code", uz: "O‘z promokodingizni qo‘llab bo‘lmaydi", kk: "Өз промокодыңызды қолдануға болмайды" },
   "Не удалось скопировать. Выделите текст и скопируйте вручную.": { ru: "Не удалось скопировать. Выделите текст и скопируйте вручную.", ky: "Көчүрүү мүмкүн болгон жок. Текстти белгилеп, кол менен көчүрүңүз.", en: "Could not copy. Select the text and copy it manually.", uz: "Nusxalab bo‘lmadi. Matnni belgilab, qo‘lda nusxalang.", kk: "Көшіру мүмкін болмады. Мәтінді белгілеп, қолмен көшіріңіз." },
-  "Заказывай суши в Накта суши с моим промокодом {0} — введи его в разделе «Кешбэк».": { ru: "Заказывай суши в Накта суши с моим промокодом {0} — введи его в разделе «Кешбэк».", ky: "Накта сушиден менин {0} промокодум менен суши буйрут — аны «Кешбэк» бөлүмүнө киргиз.", en: "Order sushi from Nakta Sushi with my promo code {0} — enter it in the “Cashback” section.", uz: "Nakta Sushi’dan mening {0} promokodim bilan sushi buyurtma qil — uni «Keshbek» bo‘limiga kirit.", kk: "Накта сушиден менің {0} промокодыммен суши тапсырыс бер — оны «Кешбэк» бөліміне енгіз." },
-  "Промокод Накта суши": { ru: "Промокод Накта суши", ky: "Накта суши промокоду", en: "Nakta Sushi promo code", uz: "Nakta Sushi promokodi", kk: "Накта суши промокоды" },
+  "Заказывай суши в TOTOSUSHI с моим промокодом {0} — введи его в разделе «Кешбэк».": { ru: "Заказывай суши в TOTOSUSHI с моим промокодом {0} — введи его в разделе «Кешбэк».", ky: "TOTOSUSHIден менин {0} промокодум менен суши буйрут — аны «Кешбэк» бөлүмүнө киргиз.", en: "Order sushi from TOTOSUSHI with my promo code {0} — enter it in the “Cashback” section.", uz: "TOTOSUSHI’dan mening {0} promokodim bilan sushi buyurtma qil — uni «Keshbek» bo‘limiga kirit.", kk: "TOTOSUSHIден менің {0} промокодыммен суши тапсырыс бер — оны «Кешбэк» бөліміне енгіз." },
+  "Промокод TOTOSUSHI": { ru: "Промокод TOTOSUSHI", ky: "TOTOSUSHI промокоду", en: "TOTOSUSHI promo code", uz: "TOTOSUSHI promokodi", kk: "TOTOSUSHI промокоды" },
   "Приглашение скопировано — отправьте его другу": { ru: "Приглашение скопировано — отправьте его другу", ky: "Чакыруу көчүрүлдү — аны досуңузга жөнөтүңүз", en: "Invitation copied — send it to a friend", uz: "Taklif nusxalandi — uni do‘stingizga yuboring", kk: "Шақыру көшірілді — оны досыңызға жіберіңіз" },
   "Получайте бонусы за каждого нового пользователя": { ru: "Получайте бонусы за каждого нового пользователя", ky: "Ар бир жаңы колдонуучу үчүн бонус алыңыз", en: "Get bonuses for every new user", uz: "Har bir yangi foydalanuvchi uchun bonus oling", kk: "Әр жаңа пайдаланушы үшін бонус алыңыз" },
   "Получайте {0} бонусами за каждого друга, который закажет от {1}": { ru: "Получайте {0} бонусами за каждого друга, который закажет от {1}", ky: "{1} жана андан көп суммага буйрутма берген ар бир дос үчүн {0} бонус алыңыз", en: "Get {0} in bonuses for every friend who orders {1} or more", uz: "{1} va undan ortiq buyurtma bergan har bir do‘st uchun {0} bonus oling", kk: "{1} және одан көп сомаға тапсырыс берген әр дос үшін {0} бонус алыңыз" },

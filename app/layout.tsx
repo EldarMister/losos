@@ -3,8 +3,8 @@ import { GoogleAnalytics } from "./components/GoogleAnalytics";
 import { getSiteUrl } from "./lib/seo";
 import "./globals.css";
 
-const siteName = "Накта суши";
-const title = "Доставка суши и роллов в Бишкеке и Оше | Накта суши";
+const siteName = "TOTOSUSHI";
+const title = "Доставка суши и роллов в Бишкеке и Оше | TOTOSUSHI";
 const description =
   "Закажите свежие суши, роллы, сеты, поке и горячие блюда с доставкой в Бишкеке и Оше. Актуальное меню, удобный заказ онлайн и самовывоз.";
 const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -21,9 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     applicationName: siteName,
     keywords: [
-      "Накта суши",
-      "Nakta Sushi",
-      "NAKTA SUSHI",
+      "TOTOSUSHI",
+      "Toto Sushi",
+      "Тото суши",
       "доставка суши",
       "доставка суши Бишкек",
       "доставка суши Ош",
@@ -40,8 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
     creator: siteName,
     publisher: siteName,
     icons: {
-      icon: [{ url: "/favicon.jpeg", type: "image/jpeg" }],
-      shortcut: "/favicon.jpeg",
+      icon: [{ url: "/totosushi-icon.png", type: "image/png", sizes: "512x512" }],
+      shortcut: "/totosushi-icon.png",
+      apple: [{ url: "/totosushi-apple-icon.png", sizes: "180x180" }],
     },
     robots: {
       index: true,
@@ -65,7 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
         url: "/og-social-v2.png",
         width: 1200,
         height: 630,
-        alt: "Накта суши — доставка суши и роллов",
+        alt: "TOTOSUSHI — доставка суши и роллов",
       }],
     },
     twitter: {

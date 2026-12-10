@@ -510,7 +510,7 @@ export function AdminNotifications({ staffId, token, apiUrl, canViewOrders, onOr
         }
         else
             setMessage(/iPhone|iPad|iPod/.test(navigator.userAgent)
-                ? t("В Safari откройте \u00ABПоделиться\u00BB \u2192 \u00ABНа экран Домой\u00BB. Затем запускайте NAKTA с экрана Домой.") : t("Откройте меню браузера и выберите \u00ABУстановить приложение\u00BB или \u00ABДобавить на главный экран\u00BB, если этот пункт доступен."));
+                ? t("В Safari откройте \u00ABПоделиться\u00BB \u2192 \u00ABНа экран Домой\u00BB. Затем запускайте TOTOSUSHI с экрана Домой.") : t("Откройте меню браузера и выберите \u00ABУстановить приложение\u00BB или \u00ABДобавить на главный экран\u00BB, если этот пункт доступен."));
     };
     const applyUpdate = async () => {
         if (updating || !await confirmAdminNavigation() || !await confirmAdminAction(t("Обновить приложение? Сначала сохраните открытые формы. Страница будет перезагружена."), { destructive: false }))

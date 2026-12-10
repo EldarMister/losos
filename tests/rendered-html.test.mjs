@@ -21,14 +21,14 @@ test("server-renders the storefront", async () => {
   const html = await response.text();
   assert.match(
     html,
-    /<title>Доставка суши и роллов в Бишкеке и Оше \| Накта суши<\/title>/i,
+    /<title>Доставка суши и роллов в Бишкеке и Оше \| TOTOSUSHI<\/title>/i,
   );
   assert.match(html, /<link rel="canonical" href="https:\/\/naktasushi\.com\/"/i);
   assert.match(html, /application\/ld\+json/i);
-  assert.match(html, /"alternateName":\["Nakta Sushi","NAKTA SUSHI","НАКТА СУШИ"\]/);
-  assert.match(html, /Накта суши — доставка суши и роллов в Бишкеке и Оше/);
+  assert.match(html, /"alternateName":\["Toto Sushi","TOTO SUSHI","Тото суши"\]/);
+  assert.match(html, /TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше/);
   assert.match(html, /href="\/category\/rolly-2"/);
-  assert.match(html, /Salmon Lovers Club/);
+  assert.match(html, /aria-label="TOTOSUSHI"/);
   // The live city catalog is fetched after hydration; SSR renders its loading state.
   assert.match(html, /<nav[^>]*aria-label="Категории меню"/);
   assert.match(html, /<div class="empty-search">Загружаем меню…<\/div>/);
@@ -64,7 +64,7 @@ test("renders the mobile CAPTCHA bridge", async () => {
   assert.equal(response.status, 200);
 
   const html = await response.text();
-  assert.match(html, /Проверка безопасности Накта суши/);
+  assert.match(html, /Проверка безопасности TOTOSUSHI/);
 
   const source = await readFile(
     new URL("../app/mobile-captcha/page.tsx", import.meta.url),
@@ -333,8 +333,8 @@ test("admin exposes the current operations workspace", async () => {
     readFile(new URL("../app/admin/SettingsWorkspace.tsx", import.meta.url), "utf8"),
   ]);
   for (const label of ["Заказы", "Аналитика", "Товары", "Категории", "Пользователи", "Акции", "Настройки", "Персонал"]) assert.ok(navigation.includes(label));
-  assert.match(navigation, /NAKTA/);
-  assert.match(navigation, /src="\/logo\.webp"/);
+  assert.match(navigation, /TOTOSUSHI/);
+  assert.match(navigation, /src="\/admin\/app-icon\.png"/);
   assert.match(navigation, /onClick=\{onLogout\}[\s\S]*?Выйти/);
   assert.doesNotMatch(navigation, /LoyaltyCenter|Лояльность|FinanceWorkspace|Финансы/);
   assert.match(admin, /useState<AdminSection>\("orders"\)/);

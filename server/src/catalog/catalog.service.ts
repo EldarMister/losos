@@ -53,7 +53,7 @@ const defaultPromotions = [
     ctaUrl: "/support",
   },
   {
-    title: "Накта суши — удовольствие есть",
+    title: "TOTOSUSHI — удовольствие есть",
     image: "/og-social-v2.png",
     cta: "",
     ctaUrl: "",

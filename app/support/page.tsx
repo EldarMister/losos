@@ -5,7 +5,7 @@ import { getSiteContacts } from "../lib/site-settings-server";
 
 export const metadata: Metadata = {
   title: "Поддержка",
-  description: "Контакты поддержки Накта суши по заказам, оплате и доставке.",
+  description: "Контакты поддержки TOTOSUSHI по заказам, оплате и доставке.",
   alternates: { canonical: "/support" },
 };
 export const dynamic = "force-dynamic";
@@ -47,7 +47,7 @@ export default async function SupportPage({
   const email = contactsForSite.email;
   return (
     <InfoPage title="Поддержка" action={{ label: selected?.supportUrl?.trim() ? "Написать в поддержку" : "Позвонить нам", href: supportHref }}>
-      <p>Поможем с заказом, оплатой, доставкой и работой приложения Накта суши.</p>
+      <p>Поможем с заказом, оплатой, доставкой и работой приложения TOTOSUSHI.</p>
       <h2>Как связаться</h2>
       {selected ? <p>Город: {selected.name}</p> : null}
       <p>{selected?.supportUrl?.trim() ? <>Поддержка: <a href={supportHref}>Открыть чат</a><br /></> : null}Телефон: <a href={contactPhoneHref(phone)}>{phone}</a><br />Электронная почта: <a href={`mailto:${email}`}>{email}</a></p>

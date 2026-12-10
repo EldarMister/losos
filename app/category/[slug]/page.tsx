@@ -6,7 +6,7 @@ import { absoluteUrl, getSeoCategory } from "../../lib/seo";
 type CategoryPageProps = { params: Promise<{ slug: string }> };
 
 const categoryDescription = (title: string) =>
-  `Закажите ${title.toLocaleLowerCase("ru-RU")} с доставкой в Бишкеке и Оше. Актуальные цены, состав блюд и удобное оформление заказа онлайн в Накта суши.`;
+  `Закажите ${title.toLocaleLowerCase("ru-RU")} с доставкой в Бишкеке и Оше. Актуальные цены, состав блюд и удобное оформление заказа онлайн в TOTOSUSHI.`;
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -31,22 +31,22 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       languages: { "ru-KG": canonicalPath },
     },
     openGraph: {
-      title: `${title} | Накта суши`,
+      title: `${title} | TOTOSUSHI`,
       description,
       type: "website",
       url: canonicalPath,
-      siteName: "Накта суши",
+      siteName: "TOTOSUSHI",
       locale: "ru_KG",
       images: [{
         url: "/og-social-v2.png",
         width: 1200,
         height: 630,
-        alt: `${category.title} — Накта суши`,
+        alt: `${category.title} — TOTOSUSHI`,
       }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Накта суши`,
+      title: `${title} | TOTOSUSHI`,
       description,
       images: ["/og-social-v2.png"],
     },

@@ -208,12 +208,11 @@ export function BonusCoin({ className = "" }: { className?: string }) {
     <circle cx="32" cy="32" r="31" fill="#C23700" />
     <circle cx="32" cy="31" r="29" fill={`url(#${gradientId})`} />
     <circle cx="32" cy="31" r="23" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="1.6" strokeDasharray="2.2 2.6" />
-    <g fill="#fff" transform="translate(19 18) scale(.8125)">
-      <path d="M0 4.5C0 2.015 2.015 0 4.5 0H7V7H0V4.5Z" />
-      <path d="M11 0H13.5C15.985 0 18 2.015 18 4.5V7H11V0Z" />
-      <path d="M0 11H7V18H4.5C2.015 18 0 15.985 0 13.5V11Z" />
-      <path d="M11 11H18V13.5C18 15.985 15.985 18 13.5 18H11V11Z" />
+    <g fill="none" stroke="#fff" strokeLinejoin="miter">
+      <path d="M35 18.5 47.5 31 35 43.5 22.5 31Z" strokeWidth="3.4" />
+      <path d="M14 22.5 19.5 28M14 39.5 19.5 34" strokeWidth="3.2" />
     </g>
+    <path d="M35 25.5 40.5 31 35 36.5 29.5 31Z" fill="#fff" />
   </svg>;
 }
 
@@ -412,10 +411,10 @@ export function CashbackCenter({
   };
   const shareCode = async () => {
     if (!account?.code) return;
-    const message = t("Заказывай суши в Накта суши с моим промокодом {0} — введи его в разделе «Кешбэк».", { 0: account.code });
+    const message = t("Заказывай суши в TOTOSUSHI с моим промокодом {0} — введи его в разделе «Кешбэк».", { 0: account.code });
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: t("Промокод Накта суши"), text: message, url: inviteUrl });
+        await navigator.share({ title: t("Промокод TOTOSUSHI"), text: message, url: inviteUrl });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;

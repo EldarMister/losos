@@ -1,8 +1,8 @@
 {
   "id": "/admin",
-  "name": "NAKTA · Управление",
-  "short_name": "NAKTA",
-  "description": "Заказы и управление NAKTA Sushi",
+  "name": "TOTOSUSHI · Управление",
+  "short_name": "TOTOSUSHI",
+  "description": "Заказы и управление TOTOSUSHI",
   "lang": "ru",
   "start_url": "/admin",
   "scope": "/admin",
@@ -10,6 +10,7 @@
   "background_color": "#fafafa",
   "theme_color": "#f97316",
   "icons": [
-    { "src": "/admin/app-icon.png", "sizes": "708x708", "type": "image/png", "purpose": "any" }
+    { "src": "/admin/app-icon.png", "sizes": "708x708", "type": "image/png", "purpose": "any" },
+    { "src": "/admin/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

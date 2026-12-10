@@ -22,7 +22,7 @@ export default function MobileCaptchaPage() {
   return (
     <main className="mobile-captcha-page">
       <TurnstileWidget onToken={receiveToken} resetKey={resetKey} />
-      <p>Проверка безопасности Накта суши</p>
+      <p>Проверка безопасности TOTOSUSHI</p>
     </main>
   );
 }
