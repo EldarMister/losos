@@ -90,6 +90,28 @@ for (const status of ["2", "3", "4", "5", "7", "9", "10", "11"]) {
   });
 }
 
+test("a refused send tells the customer and the server log which Nikita status came back", async (context) => {
+  const service = new NikitaOtpService(new ConfigService({
+    NIKITA_SMS_LOGIN: options.login,
+    NIKITA_SMS_PASSWORD: options.password,
+    OTP_HASH_SECRET: secret,
+  }));
+  const logged: unknown[][] = [];
+  context.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
+  let status = "3";
+  context.mock.method(globalThis, "fetch", async () => new Response(`<response><status>${status}</status></response>`));
+
+  await assert.rejects(service.send(options.phone, options.transactionId), { message: "Не удалось отправить SMS (код 3)" });
+  assert.deepEqual(logged.at(-1), ["Nikita SMS send failed", { providerStatus: "3", message: "Не удалось отправить SMS" }]);
+
+  status = "7";
+  await assert.rejects(service.send(options.phone, options.transactionId), { message: "Проверьте номер телефона" });
+
+  context.mock.method(globalThis, "fetch", async () => new Response("<response><id>x</id></response>"));
+  await assert.rejects(service.send(options.phone, options.transactionId), { message: "Не удалось отправить SMS (код нет)" });
+  assert.ok(!JSON.stringify(logged).includes(options.password));
+});
+
 for (const body of [
   "<html><status>0</status></html>",
   "<response><status>0</status></response>",

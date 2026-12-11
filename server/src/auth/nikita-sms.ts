@@ -86,13 +86,15 @@ export async function sendNikitaSmsCode(options: SmsOptions) {
 
   if (!response.ok || body.length > 16_384 || /<!DOCTYPE|<!ENTITY/i.test(body) ||
       !/^\s*(?:<\?xml[^?]*\?>\s*)?<response(?:\s+xmlns="[^"]*")?\s*>[\s\S]*<\/response>\s*$/.test(body)) {
+    // The body is never logged: a misbehaving proxy could echo the request credentials.
+    console.error("Nikita SMS returned an unexpected response", { httpStatus: response.status, length: body.length });
     throw new NikitaSmsError("Сервис SMS вернул некорректный ответ");
   }
   const status = xmlField(body, "status");
   if (status !== "0") {
     if (status === "7") throw new NikitaSmsError("Проверьте номер телефона", status);
     // Status 11 is a test request, not a sent code. Never accept it as a real delivery.
-    throw new NikitaSmsError("Не удалось отправить SMS", status);
+    throw new NikitaSmsError("Не удалось отправить SMS", status ?? "нет");
   }
   if (xmlField(body, "id") !== messageId || xmlField(body, "phones") !== "1" ||
       xmlField(body, "smscnt") !== "1") {

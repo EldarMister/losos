@@ -24,7 +24,12 @@ export class NikitaOtpService {
         transactionId,
       });
     } catch (error) {
-      if (error instanceof NikitaSmsError) throw new ServiceUnavailableException(error.message);
+      if (error instanceof NikitaSmsError) {
+        const status = error.providerStatus;
+        // Nikita explains a refused send only through its numeric status, so keep it visible.
+        console.error("Nikita SMS send failed", { providerStatus: status, message: error.message });
+        throw new ServiceUnavailableException(status && status !== "7" ? `${error.message} (код ${status})` : error.message);
+      }
       throw error;
     }
   }
