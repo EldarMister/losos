@@ -47,12 +47,6 @@ const defaultPromotions = [
     ctaUrl: "",
   },
   {
-    title: "Telegram: промокоды и мемы",
-    image: "/reference-telegram-story.png",
-    cta: "Узнать подробнее",
-    ctaUrl: "/support",
-  },
-  {
     title: "TOTOSUSHI — удовольствие есть",
     image: "/og-social-v2.png",
     cta: "",

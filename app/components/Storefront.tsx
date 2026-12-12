@@ -612,7 +612,7 @@ const writeOverlayQuery = (name: "product" | "storyInspect", value: string | nul
 
 type StoryGroup = {
   title: string;
-  kind: "student" | "telegram" | "pleasure" | "kids" | "sticks" | "cats";
+  kind: "student" | "pleasure" | "kids" | "sticks" | "cats";
   pages: Array<{ src: string }>;
   cta?: string;
   ctaUrl?: string;
@@ -624,13 +624,6 @@ const defaultStoryGroups: StoryGroup[] = [
     kind: "student",
     cta: "Заполнить форму",
     pages: [{ src: "https://storage.yandexcloud.net/thapl-public/thapl-project172/img/shared/b92972a55683d636714fea75d11469ce_resize_in_box_2048_2048.png" }],
-  },
-  {
-    title: "Telegram: промокоды и мемы",
-    kind: "telegram",
-    cta: "Подарки в студию!",
-    ctaUrl: "/support",
-    pages: [{ src: "/reference-telegram-story.png" }],
   },
   {
     title: "TOTOSUSHI — удовольствие есть",
