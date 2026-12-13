@@ -30,6 +30,7 @@ import {
   VerifyPhoneCodeDto,
 } from "../src/auth/phone-auth.dto";
 import { PhoneAuthController } from "../src/auth/phone-auth.controller";
+import { CaptchaVerificationService } from "../src/auth/captcha-verification.service";
 import {
   extractWhatsappAuthCode,
   PhoneAuthService,
@@ -177,6 +178,23 @@ test("admin customer filters reject invalid query values", () => {
   );
   assert.match(serviceSource, /WITH matched_phones AS/);
   assert.match(serviceSource, /INNER JOIN matched_phones/);
+});
+
+test("Turnstile accepts every configured site hostname and rejects others", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  let hostname = "";
+  globalThis.fetch = (async () => new Response(JSON.stringify({ success: true, action: "login_sms", hostname }))) as typeof fetch;
+  const captcha = new CaptchaVerificationService(new ConfigService({
+    TURNSTILE_SECRET_KEY: "secret",
+    TURNSTILE_EXPECTED_HOSTNAME: "naktasushi.com, TotoSushi.kg ,www.totosushi.kg",
+  }));
+
+  for (hostname of ["naktasushi.com", "totosushi.kg", "www.totosushi.kg"]) {
+    await captcha.verify("token", "127.0.0.1");
+  }
+  hostname = "evil.example";
+  await assert.rejects(captcha.verify("token", "127.0.0.1"), (error: Error & { getStatus?: () => number }) => error.getStatus?.() === 401);
 });
 
 test("phone auth DTO normalizes supported numbers and requires CAPTCHA for SMS", () => {

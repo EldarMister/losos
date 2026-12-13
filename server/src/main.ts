@@ -12,6 +12,8 @@ const trustedFrontendOrigins = [
   "http://127.0.0.1:3100",
   "https://naktasushi.com",
   "https://www.naktasushi.com",
+  "https://totosushi.kg",
+  "https://www.totosushi.kg",
   "https://losos-omega.vercel.app",
   "https://mnogolososya-react-copy.azizbek1996.chatgpt.site",
 ];

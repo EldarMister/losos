@@ -43,8 +43,13 @@ export class CaptchaVerificationService {
       throw new ServiceUnavailableException("Проверка безопасности временно недоступна");
     }
 
-    const expectedHostname = this.config.get<string>("TURNSTILE_EXPECTED_HOSTNAME")?.trim();
-    const hostnameMatches = !expectedHostname || result.hostname === expectedHostname;
+    // Comma-separated, so every site domain (old and new) can pass the check.
+    const expectedHostnames = (this.config.get<string>("TURNSTILE_EXPECTED_HOSTNAME") ?? "")
+      .split(",")
+      .map((hostname) => hostname.trim().toLowerCase())
+      .filter(Boolean);
+    const hostnameMatches = expectedHostnames.length === 0
+      || expectedHostnames.includes(result.hostname?.toLowerCase() ?? "");
     if (!result.success || result.action !== "login_sms" || !hostnameMatches) {
       console.warn("Turnstile rejected auth request", {
         action: result.action,
