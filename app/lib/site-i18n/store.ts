@@ -17,12 +17,17 @@ export function resolveSiteLanguage(preferences: readonly string[]): SiteLanguag
   for (const preference of preferences) { const base = preference.toLowerCase().split(/[-_]/)[0]; if (valid(base)) return base; }
   return "en";
 }
+// Crawlers render with an English browser locale; they must index the canonical Russian page.
+const CRAWLER_PATTERN = /googlebot|google-inspectiontool|googleother|adsbot-google|storebot-google|mediapartners-google|bingbot|yandex\w*bot|yandeximages|duckduckbot|baiduspider|applebot|petalbot|mail\.ru_bot|telegrambot|twitterbot|discordbot|slackbot|linkedinbot|vkshare|facebookexternalhit|whatsapp|chrome-lighthouse|crawler|spider|slurp/i;
+export const isCrawlerUserAgent = (userAgent: string) => CRAWLER_PATTERN.test(userAgent);
 export function initializeSiteLanguage() {
   if (typeof window === "undefined") return;
   let saved: string | null = null;
   try { saved = localStorage.getItem(SITE_LANGUAGE_KEY); } catch { /* In-memory selection remains available. */ }
   manual = valid(saved);
-  language = valid(saved) ? saved : resolveSiteLanguage(navigator.languages.length ? navigator.languages : [navigator.language]);
+  language = valid(saved) ? saved
+    : isCrawlerUserAgent(navigator.userAgent) ? "ru"
+    : resolveSiteLanguage(navigator.languages.length ? navigator.languages : [navigator.language]);
   listeners.forEach(listener => listener());
 }
 export function setSiteLanguage(next: SiteLanguage) {

@@ -173,7 +173,7 @@ export class CatalogService implements OnModuleInit {
     }));
   }
 
-  async categories(regionSlug = "bishkek") {
+  async categories(regionSlug = "bishkek", options: { omitInlineImages?: boolean } = {}) {
     const region = await this.requireRegion(regionSlug);
     const source = await this.contentSource(region, "menuSourceRegionSlug");
     const categories = await this.categoryRepository.find({
@@ -181,9 +181,12 @@ export class CatalogService implements OnModuleInit {
       relations: { products: true },
       order: { sortOrder: "ASC", products: { sortOrder: "ASC", id: "ASC" } },
     });
+    // Uploaded pictures are stored inline and make the full menu several megabytes.
+    const image = (value: string) => (options.omitInlineImages && value?.startsWith("data:") ? "" : value);
     return categories.map((category) => ({
       ...category,
-      products: category.products.map(publicProduct),
+      image: image(category.image),
+      products: category.products.map((product) => ({ ...publicProduct(product), image: image(product.image) })),
     }));
   }
 

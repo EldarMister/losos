@@ -1,24 +1,38 @@
 import type { Metadata } from "next";
 import { JsonLd } from "./components/JsonLd";
+import { HomeSeoContent } from "./components/SeoSections";
 import { Storefront } from "./components/Storefront";
-import { absoluteUrl } from "./lib/seo";
-import { contactPhoneHref, SITE_OPERATOR_NAME } from "./lib/site-settings";
+import { absoluteUrl, deliveryCitiesPhrase, getSeoCatalog } from "./lib/seo";
+import { buildFaq } from "./lib/seo-copy";
+import { faqNode, menuNode, restaurantNode, schemaIds } from "./lib/seo-schema";
+import { contactPhoneHref, instagramHref, SITE_OPERATOR_NAME } from "./lib/site-settings";
 import { getSiteContacts } from "./lib/site-settings-server";
 
-export const metadata: Metadata = {
-  title: "Доставка суши и роллов в Бишкеке и Оше",
-  description:
-    "Закажите свежие суши, роллы, сеты, поке и горячие блюда с доставкой в Бишкеке и Оше. Выберите блюда в меню и оформите заказ онлайн.",
-  alternates: {
-    canonical: "/",
-    languages: { "ru-KG": "/" },
-  },
-};
+const homeTitle = (cities: string) => `Доставка суши и роллов ${cities}`;
+const homeDescription = (cities: string) =>
+  `Доставка суши и роллов ${cities} от TOTOSUSHI: роллы, сеты, суши, горячие роллы и закуски. Актуальные цены и состав, заказ онлайн за пару минут, доставка или самовывоз.`;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const catalog = await getSeoCatalog();
+  const cities = deliveryCitiesPhrase(catalog.regions);
+
+  return {
+    // The layout's "%s | TOTOSUSHI" template does not apply to the page in its own segment.
+    title: { absolute: `${homeTitle(cities)} | TOTOSUSHI` },
+    description: homeDescription(cities),
+    alternates: {
+      canonical: "/",
+      languages: { "ru-KG": "/" },
+    },
+  };
+}
 
 export default async function Home() {
-  const contacts = await getSiteContacts();
-  const organizationId = `${absoluteUrl("/")}#organization`;
-  const websiteId = `${absoluteUrl("/")}#website`;
+  const [contacts, catalog] = await Promise.all([getSiteContacts(), getSeoCatalog()]);
+  const cities = deliveryCitiesPhrase(catalog.regions);
+  const faq = buildFaq(catalog);
+  const ids = schemaIds();
+  const telephone = contactPhoneHref(contacts.phone).slice(4);
 
   return (
     <>
@@ -28,44 +42,51 @@ export default async function Home() {
           "@graph": [
             {
               "@type": "Organization",
-              "@id": organizationId,
+              "@id": ids.organization,
               name: "TOTOSUSHI",
               alternateName: ["Toto Sushi", "TOTO SUSHI", "Тото суши"],
               legalName: SITE_OPERATOR_NAME,
-              url: absoluteUrl("/"),
+              url: ids.home,
               logo: absoluteUrl("/totosushi-logo.png"),
               image: absoluteUrl("/og-social-v2.png"),
               email: contacts.email,
-              telephone: contactPhoneHref(contacts.phone).slice(4),
-              areaServed: [
-                { "@type": "City", name: "Бишкек" },
-                { "@type": "City", name: "Ош" },
-              ],
+              telephone,
+              ...(contacts.instagram ? { sameAs: [instagramHref(contacts.instagram)] } : {}),
+              areaServed: catalog.regions.map((region) => ({ "@type": "City", name: region.name })),
             },
             {
               "@type": "WebSite",
-              "@id": websiteId,
-              url: absoluteUrl("/"),
+              "@id": ids.website,
+              url: ids.home,
               name: "TOTOSUSHI",
               alternateName: ["Toto Sushi", "TOTO SUSHI", "Тото суши"],
-              description: metadata.description,
+              description: homeDescription(cities),
               inLanguage: "ru-KG",
-              publisher: { "@id": organizationId },
+              publisher: { "@id": ids.organization },
             },
             {
               "@type": "WebPage",
-              "@id": `${absoluteUrl("/")}#webpage`,
-              url: absoluteUrl("/"),
-              name: metadata.title,
-              description: metadata.description,
+              "@id": `${ids.home}#webpage`,
+              url: ids.home,
+              name: homeTitle(cities),
+              description: homeDescription(cities),
               inLanguage: "ru-KG",
-              isPartOf: { "@id": websiteId },
-              about: { "@id": organizationId },
+              isPartOf: { "@id": ids.website },
+              about: { "@id": ids.restaurant },
+              mainEntity: { "@id": ids.menu },
             },
+            restaurantNode(catalog, {
+              phone: telephone,
+              email: contacts.email,
+              address: contacts.address,
+              instagramUrl: contacts.instagram ? instagramHref(contacts.instagram) : "",
+            }),
+            ...(catalog.live ? [menuNode(catalog)] : []),
+            ...(faq.length ? [faqNode(faq)] : []),
           ],
         }}
       />
-      <Storefront />
+      <Storefront seoContent={<HomeSeoContent catalog={catalog} faq={faq} />} />
     </>
   );
 }

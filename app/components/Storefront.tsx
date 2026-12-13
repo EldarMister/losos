@@ -1,6 +1,7 @@
 "use client";
 import { siteLocale, translateSite as t } from "../lib/site-i18n/store";
 import { ANDROID_APP_URL } from "../lib/site-links";
+import { searchMenu } from "../lib/menu-search";
 import { DEFAULT_SITE_CONTACTS, contactPhoneHref, instagramHref, readSiteContacts, type SiteContacts } from "../lib/site-settings";
 import { useSiteLanguage, useInitializeSiteLanguage } from "../lib/site-i18n/react";
 /* eslint-disable @next/next/no-img-element */
@@ -38,7 +39,7 @@ import {
   mdiInstagram,
   mdiEmailOutline,
 } from "@mdi/js";
-import { lazy, Suspense, type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Category, type Product } from "../data/catalog";
 import { categoryImage } from "../lib/category-image";
 import { CATALOG_UPDATED_EVENT, CATALOG_UPDATE_STORAGE_KEY } from "../lib/catalog-sync";
@@ -670,11 +671,17 @@ function ProductArt({ product, mode, loading, fetchPriority }: { product: Produc
   return <img src={product.image} alt={t(product.name)} loading={loading} fetchPriority={fetchPriority} />;
 }
 
-export function Storefront({ categorySlug }: { categorySlug?: string }) {
-  return <Suspense fallback={null}><StorefrontContent categorySlug={categorySlug} /></Suspense>;
+type StorefrontProps = {
+  categorySlug?: string;
+  /** Server-rendered Russian search copy; other languages keep the translated summary. */
+  seoContent?: ReactNode;
+};
+
+export function Storefront({ categorySlug, seoContent }: StorefrontProps) {
+  return <Suspense fallback={null}><StorefrontContent categorySlug={categorySlug} seoContent={seoContent} /></Suspense>;
 }
 
-function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
+function StorefrontContent({ categorySlug, seoContent }: StorefrontProps) {
   const language = useSiteLanguage();
   useInitializeSiteLanguage();
   useEffect(() => { const previous = document.documentElement.lang; document.documentElement.lang = language; return () => { document.documentElement.lang = previous; }; }, [language]);
@@ -1286,14 +1293,7 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
   const visibleCategories = useMemo(() => {
     const source = categorySlug ? catalogCategories.filter((category) => category.slug === categorySlug) : catalogCategories;
     if (!search.trim()) return source;
-    const query = search.trim().toLocaleLowerCase("ru");
-    const matches = source.flatMap((category) => category.products)
-      .filter((product) => [product.name, product.description, product.composition]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("ru")
-        .includes(query))
-      .filter((product, index, products) => products.findIndex((candidate) => candidate.name === product.name) === index);
+    const matches = searchMenu(source, search);
     // Keep the source label in cached data; translate it when rendering.
     return matches.length > 0 ? [{ slug: "search-results", title: "Нашли для вас", products: matches }] : [];
   }, [catalogCategories, categorySlug, search]);
@@ -2393,9 +2393,11 @@ function StorefrontContent({ categorySlug }: { categorySlug?: string }) {
         </main>
       </div>
 
-      {!categorySlug ? (
+      {seoContent && language === "ru" ? (
+        <section className="seo-intro" aria-labelledby="seo-intro-title">{seoContent}</section>
+      ) : !categorySlug ? (
         <section className="seo-intro" aria-labelledby="seo-intro-title">
-          <h2 id="seo-intro-title">{t("TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше")}</h2>
+          <h2 id="seo-intro-title">{t("TOTOSUSHI — доставка суши и роллов")}</h2>
           <p>{t("Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте TOTOSUSHI.")}</p>
           <nav aria-label={t("Популярные разделы меню")}>
             <Link href="/category/rolly-2">{t("Роллы")}</Link>

@@ -3550,12 +3550,12 @@ export const messages: Record<string, Record<"ru" | "ky" | "en" | "uz" | "kk", s
     "en": "Quantity of {0}",
     "kk": "{0} саны"
   },
-  "TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше": {
-    "ru": "TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше",
-    "ky": "TOTOSUSHI — Бишкек жана Ош шаарларында суши жана ролл жеткирүү",
-    "uz": "TOTOSUSHI — Bishkek va O‘shda sushi va rollar yetkazish",
-    "en": "TOTOSUSHI — sushi and roll delivery in Bishkek and Osh",
-    "kk": "TOTOSUSHI — Бішкек пен Ошта суши мен ролл жеткізу"
+  "TOTOSUSHI — доставка суши и роллов": {
+    "ru": "TOTOSUSHI — доставка суши и роллов",
+    "ky": "TOTOSUSHI — суши жана ролл жеткирүү",
+    "uz": "TOTOSUSHI — sushi va rollar yetkazish",
+    "en": "TOTOSUSHI — sushi and roll delivery",
+    "kk": "TOTOSUSHI — суши мен ролл жеткізу"
   },
   "Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте TOTOSUSHI.": {
     "ru": "Заказывайте роллы, суши, сеты, поке и горячие блюда онлайн. Выберите город, укажите адрес доставки или удобную точку самовывоза — актуальное меню и цены всегда доступны на сайте TOTOSUSHI.",

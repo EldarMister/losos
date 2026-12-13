@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "./components/GoogleAnalytics";
-import { getSiteUrl } from "./lib/seo";
+import { deliveryCitiesPhrase, getSeoCatalog, getSiteUrl } from "./lib/seo";
 import "./globals.css";
 
 const siteName = "TOTOSUSHI";
-const title = "Доставка суши и роллов в Бишкеке и Оше | TOTOSUSHI";
-const description =
-  "Закажите свежие суши, роллы, сеты, поке и горячие блюда с доставкой в Бишкеке и Оше. Актуальное меню, удобный заказ онлайн и самовывоз.";
 const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export async function generateMetadata(): Promise<Metadata> {
   const metadataBase = getSiteUrl();
+  const catalog = await getSeoCatalog();
+  const cities = deliveryCitiesPhrase(catalog.regions);
+  const title = `Доставка суши и роллов ${cities} | ${siteName}`;
+  const description =
+    `Закажите суши, роллы, сеты и горячие роллы с доставкой ${cities} в TOTOSUSHI. Актуальное меню и цены, заказ онлайн, доставка или самовывоз.`;
+  const cityKeywords = catalog.regions.flatMap(({ name }) => [
+    `доставка суши ${name}`,
+    `доставка роллов ${name}`,
+    `суши ${name}`,
+    `роллы ${name}`,
+    `TOTOSUSHI ${name}`,
+  ]);
+  // Search Console and Yandex Webmaster codes for the current domain, set in the hosting variables.
+  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const yandex = process.env.YANDEX_VERIFICATION?.trim();
 
   return {
     metadataBase,
@@ -24,18 +36,21 @@ export async function generateMetadata(): Promise<Metadata> {
       "TOTOSUSHI",
       "Toto Sushi",
       "Тото суши",
+      "Тотосуши",
+      ...cityKeywords,
       "доставка суши",
-      "доставка суши Бишкек",
-      "доставка суши Ош",
-      "суши Бишкек",
-      "суши Ош",
-      "роллы Бишкек",
-      "роллы Ош",
-      "заказать суши",
       "доставка роллов",
-      "сеты",
-      "поке",
+      "заказать суши",
+      "заказать роллы",
+      "сеты роллов",
+      "горячие роллы",
     ],
+    ...(google || yandex ? {
+      verification: {
+        ...(google ? { google } : {}),
+        ...(yandex ? { yandex } : {}),
+      },
+    } : {}),
     authors: [{ name: siteName }],
     creator: siteName,
     publisher: siteName,

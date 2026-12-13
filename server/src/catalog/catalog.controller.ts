@@ -10,9 +10,10 @@ export class CatalogController {
     return this.catalog.regions();
   }
 
+  /** `images=none` drops inline (data:) pictures, for crawlers and the site's search markup. */
   @Get("categories")
-  categories(@Query("region") region?: string) {
-    return this.catalog.categories(region);
+  categories(@Query("region") region?: string, @Query("images") images?: string) {
+    return this.catalog.categories(region, { omitInlineImages: images === "none" });
   }
 
   @Get("promotions")

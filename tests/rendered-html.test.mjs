@@ -19,21 +19,40 @@ test("server-renders the storefront", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
+  // Cities follow the regions enabled in the admin panel (Osh when the API cannot be reached).
   assert.match(
     html,
-    /<title>Доставка суши и роллов в Бишкеке и Оше \| TOTOSUSHI<\/title>/i,
+    /<title>Доставка суши и роллов в [^<|]*Оше[^<|]* \| TOTOSUSHI<\/title>/i,
   );
+  assert.doesNotMatch(html, /<title>[^<]*Бишкеке и Оше/);
   assert.match(html, /<link rel="canonical" href="https:\/\/naktasushi\.com\/"/i);
   assert.match(html, /application\/ld\+json/i);
   assert.match(html, /"alternateName":\["Toto Sushi","TOTO SUSHI","Тото суши"\]/);
-  assert.match(html, /TOTOSUSHI — доставка суши и роллов в Бишкеке и Оше/);
+  assert.match(html, /"@type":"Restaurant"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  // Russian search copy is server-rendered, so crawlers read it without running scripts.
+  assert.match(html, /<h2 id="seo-intro-title">Доставка суши и роллов в [^<]*Оше[^<]* — TOTOSUSHI<\/h2>/);
+  assert.match(html, /<h3>Частые вопросы<\/h3>/);
+  assert.match(html, /<summary>Как заказать суши и роллы в TOTOSUSHI\?<\/summary>/);
   assert.match(html, /href="\/category\/rolly-2"/);
   assert.match(html, /aria-label="TOTOSUSHI"/);
   // The live city catalog is fetched after hydration; SSR renders its loading state.
   assert.match(html, /<nav[^>]*aria-label="Категории меню"/);
-  assert.match(html, /<div class="empty-search">Загружаем меню…<\/div>/);
+  assert.match(html, /<div class="product-grid catalog-skeleton" aria-busy="true" aria-label="Загружаем меню…">/);
   assert.match(html, /Корзина/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
+});
+
+test("server-renders category search copy", async () => {
+  const response = await render("/category/rolly-2");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<title>Роллы с доставкой в [^<|]*Оше[^<|]* \| TOTOSUSHI<\/title>/i);
+  assert.match(html, /<link rel="canonical" href="https:\/\/naktasushi\.com\/category\/rolly-2"/i);
+  assert.match(html, /<h2 id="seo-intro-title">Роллы с доставкой в [^<]*Оше[^<]*<\/h2>/);
+  assert.match(html, /Роллы — основа меню TOTOSUSHI/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
 });
 
 test("renders the public legal documents", async () => {
@@ -100,7 +119,7 @@ test("includes the product, cart and address flows", async () => {
   assert.match(storefront, /product-modal-\$\{selected\.modalKind/);
   assert.match(storefront, /className="address-modal"/);
   assert.match(storefront, /className="cart-drawer"/);
-  assert.match(storefront, /aria-label=\{deliveryType === "pickup" \? "Самовывоз" : "Адрес доставки"\}/);
+  assert.match(storefront, /aria-label=\{deliveryType === "pickup" \? t\("Самовывоз"\) : t\("Адрес доставки"\)\}/);
   assert.match(storefront, /pickup-location/);
   assert.match(storefront, /<YandexDeliveryMap/);
   assert.match(storefront, /deliveryLocation/);
@@ -121,7 +140,7 @@ test("includes the product, cart and address flows", async () => {
   assert.match(yandexMap, /pendingCenter/);
   assert.match(yandexMap, /map\?\.setCenter\(point, zoom\);/);
   assert.doesNotMatch(yandexMap, /setCenter\(point, zoom, \{ duration:/);
-  assert.match(storefront, /aria-label="Очистить адрес"/);
+  assert.match(storefront, /aria-label=\{t\("Очистить адрес"\)\}/);
   assert.doesNotMatch(storefront, /aria-label="Найти адрес"/);
   assert.match(yandexMap, /navigator\.geolocation\.getCurrentPosition/);
   assert.match(yandexMap, /bishkek:[\s\S]*osh:/);
@@ -147,7 +166,7 @@ test("includes the product, cart and address flows", async () => {
   assert.match(storefront, /profile-modal\$\{profileSection === "orders" \? " profile-orders-screen"/);
   assert.match(globals, /\.profile-modal\.profile-orders-screen\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*none/);
   assert.match(storefront, /\/auth\/orders\/\$\{encodeURIComponent\(selectedProfileOrder\.id\)\}\/cancel/);
-  assert.match(storefront, />Отменить заказ<\/button>/);
+  assert.match(storefront, />\{t\("Отменить заказ"\)\}<\/button>/);
   assert.match(storefront, /После отмены восстановить заказ не получится\./);
   assert.match(globals, /\.order-cancel-confirm/);
   assert.doesNotMatch(storefront, /auth-roskachestvo-banner/);
@@ -160,7 +179,7 @@ test("includes the product, cart and address flows", async () => {
   assert.match(storefront, /5_000/);
   assert.match(storefront, /row\.scrollTo\(\{ left: index \* 132, behavior: "smooth" \}\)/);
   assert.match(storefront, /writeOverlayQuery/);
-  assert.match(storefront, />Комплектация<\/button>/);
+  assert.match(storefront, />\{t\("Комплектация"\)\}<\/button>/);
   assert.match(storefront, /Увеличить количество/);
   assert.match(storefront, /NEXT_PUBLIC_API_URL/);
   assert.match(storefront, /https:\/\/losos-production\.up\.railway\.app\/api/);
@@ -182,13 +201,13 @@ test("includes the product, cart and address flows", async () => {
   assert.doesNotMatch(storefront, /\/auth\/whatsapp\//);
   assert.match(storefront, /mdiShoppingOutline/);
   assert.match(storefront, /mdiLogout/);
-  assert.match(storefront, />Выйти /);
+  assert.match(storefront, />\{t\("Выйти "\)\}/);
   assert.match(storefront, /PHONE_AUTH_SESSION_STORAGE_KEY/);
   assert.match(storefront, /className="cart-kit-modal"/);
   assert.match(storefront, /kitItems: cartKitItems\.map/);
   assert.match(storefront, /setKitAdjustments/);
   assert.match(storefront, /selectedKitQuantity\(item\.quantity, kitAdjustments\[item\.id\]\)/);
-  assert.match(storefront, /orderingClosed \? "Закрыто" : "Далее"/);
+  assert.match(storefront, /orderingClosed \? t\("Закрыто"\) : t\("Далее"\)/);
   assert.match(storefront, /className="delivery-info-sheet"/);
   assert.match(storefront, /setDeliveryInfoOpen\(true\)/);
   assert.match(storefront, /freeDeliveryThreshold/);
@@ -259,7 +278,7 @@ test("includes the product, cart and address flows", async () => {
   assert.match(storefront, /className="footer-app-link footer-app-nakta"/);
   assert.match(storefront, /\{footerPhone\}<\/a>/);
   assert.doesNotMatch(storefront, /musaev\.janybek\.kg@gmail\.com/);
-  assert.match(storefront, /format\(value\) \+ " сом"/);
+  assert.match(storefront, /format\(value\) \+ t\(" сом"\)/);
   assert.match(storefront, /const cartLocation = address\.trim\(\)/);
   assert.match(storefront, /const cartKitItems = useMemo\(\(\) => aggregateProductKitItems\(/);
   assert.match(storefront, /if \(mode === "cart"\) \{\s*return <img src=\{product\.image\}/);

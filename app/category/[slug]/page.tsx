@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { JsonLd } from "../../components/JsonLd";
+import { CategorySeoContent } from "../../components/SeoSections";
 import { Storefront } from "../../components/Storefront";
-import { absoluteUrl, getSeoCategory } from "../../lib/seo";
+import { absoluteUrl, categoryPath, getSeoCatalog, getSeoCategory } from "../../lib/seo";
+import { categoryHeading, categoryMetaDescription } from "../../lib/seo-copy";
+import { menuSectionNode, schemaIds } from "../../lib/seo-schema";
 
 type CategoryPageProps = { params: Promise<{ slug: string }> };
 
-const categoryDescription = (title: string) =>
-  `Закажите ${title.toLocaleLowerCase("ru-RU")} с доставкой в Бишкеке и Оше. Актуальные цены, состав блюд и удобное оформление заказа онлайн в TOTOSUSHI.`;
-
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = await getSeoCategory(slug);
+  const [category, catalog] = await Promise.all([getSeoCategory(slug), getSeoCatalog()]);
 
   if (!category) {
     return {
@@ -19,13 +19,16 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
   }
 
-  const title = `${category.title} с доставкой в Бишкеке и Оше`;
-  const description = categoryDescription(category.title);
-  const canonicalPath = `/category/${encodeURIComponent(category.slug)}`;
+  const title = categoryHeading(category, catalog);
+  const description = categoryMetaDescription(category, catalog);
+  const canonicalPath = categoryPath(category.slug);
+  // An empty section is a thin page: keep it reachable but out of the index.
+  const indexable = !catalog.live || category.products.length > 0;
 
   return {
     title,
     description,
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
     alternates: {
       canonical: canonicalPath,
       languages: { "ru-KG": canonicalPath },
@@ -55,7 +58,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const category = await getSeoCategory(slug);
+  const [category, catalog] = await Promise.all([getSeoCategory(slug), getSeoCatalog()]);
+  const url = category ? absoluteUrl(categoryPath(category.slug)) : "";
 
   return (
     <>
@@ -66,12 +70,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             "@graph": [
               {
                 "@type": "CollectionPage",
-                "@id": `${absoluteUrl(`/category/${encodeURIComponent(category.slug)}`)}#webpage`,
-                url: absoluteUrl(`/category/${encodeURIComponent(category.slug)}`),
-                name: `${category.title} с доставкой`,
-                description: categoryDescription(category.title),
+                "@id": `${url}#webpage`,
+                url,
+                name: categoryHeading(category, catalog),
+                description: categoryMetaDescription(category, catalog),
                 inLanguage: "ru-KG",
-                isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+                isPartOf: { "@id": schemaIds().website },
+                about: { "@id": schemaIds().restaurant },
+                ...(category.products.length ? { mainEntity: { "@id": `${url}#menu-section` } } : {}),
               },
               {
                 "@type": "BreadcrumbList",
@@ -86,15 +92,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     "@type": "ListItem",
                     position: 2,
                     name: category.title,
-                    item: absoluteUrl(`/category/${encodeURIComponent(category.slug)}`),
+                    item: url,
                   },
                 ],
               },
+              ...(category.products.length ? [menuSectionNode(category)] : []),
             ],
           }}
         />
       ) : null}
-      <Storefront categorySlug={slug} />
+      <Storefront
+        categorySlug={slug}
+        seoContent={category ? <CategorySeoContent category={category} catalog={catalog} /> : undefined}
+      />
     </>
   );
 }
