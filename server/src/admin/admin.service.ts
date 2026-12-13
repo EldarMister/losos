@@ -22,6 +22,8 @@ import { canTransitionOrderStatus, OrderStatus } from "../orders/order.enums";
 import { normalizeOrderKitItems } from "../orders/order-kit";
 import { freeKitItemsForRegion } from "../catalog/cart-configuration";
 import { assertValidProductKitItems, ProductKitValidationError } from "../catalog/product-kit";
+import { type CatalogImagePreset, InvalidImageError, isInlineImage } from "../media/catalog-image";
+import { MediaService } from "../media/media.service";
 import {
   type AdminAnalyticsPeriod,
   ListOrdersQueryDto,
@@ -140,6 +142,7 @@ export class AdminService {
     @InjectRepository(Order) private readonly orderRepository: Repository<Order>,
     private readonly pushNotifications: PushNotificationsService,
     private readonly eduPos: EduPosService,
+    private readonly media: MediaService,
   ) {}
 
   async dashboard(regionSlug: string) {
@@ -530,6 +533,7 @@ export class AdminService {
   }
 
   async createRegion(dto: CreateRegionDto) {
+    await this.storeKitImages(dto.freeKitItems);
     return this.regions.manager.transaction(async manager => {
       await manager.query('LOCK TABLE "regions" IN SHARE ROW EXCLUSIVE MODE');
       const regions = manager.getRepository(Region);
@@ -548,6 +552,7 @@ export class AdminService {
   }
 
   async updateRegion(id: number, dto: UpdateRegionDto) {
+    await this.storeKitImages(dto.freeKitItems);
     return this.regions.manager.transaction(async manager => {
       await manager.query('LOCK TABLE "regions" IN SHARE ROW EXCLUSIVE MODE');
       const regions = manager.getRepository(Region);
@@ -751,8 +756,9 @@ export class AdminService {
     const slug = dto.slug?.trim() || `category-${randomUUID()}`;
     const exists = await this.categories.findOne({ where: { region: { id: region.id }, slug } });
     if (exists) throw new BadRequestException("Category slug already exists in this region");
+    const image = await this.storeImage(dto.image, "category");
     try {
-      const saved = await this.categories.save(this.categories.create({ ...dto, slug, region }));
+      const saved = await this.categories.save(this.categories.create({ ...dto, image, slug, region }));
       return publicAdminCategory(saved);
     } catch (error) {
       if (error instanceof QueryFailedError && error.driverError.code === "23505") throw new ConflictException("Категория с таким адресом уже существует в этом городе");
@@ -762,6 +768,7 @@ export class AdminService {
 
   async updateCategory(id: number, dto: UpdateCategoryDto) {
     const category = await this.requireCategory(id);
+    if (dto.image !== undefined) dto.image = await this.storeImage(dto.image, "category");
     Object.assign(category, dto);
     try {
       const saved = await this.categories.save(category);
@@ -787,6 +794,8 @@ export class AdminService {
     const category = await this.requireCategory(dto.categoryId);
     if (category.region.id !== region.id) throw new BadRequestException("Category belongs to another region");
     this.validateProductKitItems(dto.kitItems, region);
+    dto.image = await this.storeImage(dto.image, "product");
+    await this.storeModifierImages(dto.modifierGroups);
     const { regionSlug: _regionSlug, categoryId: _categoryId, ...data } = dto;
     const saved = await this.products.save(this.products.create({
       ...data,
@@ -813,6 +822,8 @@ export class AdminService {
       }
       product.category = category;
     }
+    if (data.image !== undefined) data.image = await this.storeImage(data.image, "product");
+    await this.storeModifierImages(data.modifierGroups);
     Object.assign(product, data);
     const saved = await this.products.save(product);
     return publicProduct(saved);
@@ -828,12 +839,14 @@ export class AdminService {
     const requestedRegion = await this.requireRegion(dto.regionSlug);
     const region = await this.contentSource(requestedRegion, "promotionSourceRegionSlug");
     const { regionSlug: _regionSlug, ...data } = dto;
+    data.image = await this.storeImage(data.image, "promotion");
     const saved = await this.promotions.save(this.promotions.create({ ...data, region }));
     return publicAdminPromotion(saved);
   }
 
   async updatePromotion(id: number, dto: UpdatePromotionDto) {
     const promotion = await this.requirePromotion(id);
+    if (dto.image !== undefined) dto.image = await this.storeImage(dto.image, "promotion");
     Object.assign(promotion, dto);
     const saved = await this.promotions.save(promotion);
     return publicAdminPromotion(saved);
@@ -843,6 +856,28 @@ export class AdminService {
     const promotion = await this.requirePromotion(id);
     await this.promotions.remove(promotion);
     return { deleted: true };
+  }
+
+  // Admin forms send freshly picked photos as data: URLs. They are stored as
+  // WEBP files and replaced by their https URL so the public catalog stays small.
+  private async storeImage(value: string, preset: CatalogImagePreset) {
+    if (!isInlineImage(value)) return value;
+    try {
+      return await this.media.storeInlineImage(value, preset);
+    } catch (error) {
+      if (error instanceof InvalidImageError) throw new BadRequestException(error.message);
+      throw error;
+    }
+  }
+
+  private async storeModifierImages(groups: CreateProductDto["modifierGroups"] | undefined) {
+    for (const group of groups ?? []) {
+      for (const item of group.items) item.image = await this.storeImage(item.image, "thumbnail");
+    }
+  }
+
+  private async storeKitImages(items: CreateRegionDto["freeKitItems"]) {
+    for (const item of items ?? []) item.image = await this.storeImage(item.image, "thumbnail");
   }
 
   private async requireRegion(slug: string) {

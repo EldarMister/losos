@@ -2,6 +2,7 @@ import { AddOrderCategorySnapshot1785012000000 } from "./migrations/178501200000
 import { AddCategoryImageVisibility1785013000000 } from "./migrations/1785013000000-AddCategoryImageVisibility";
 import { AddSiteContacts1785014000000 } from "./migrations/1785014000000-AddSiteContacts";
 import { AddReferralProgram1785015000000 } from "./migrations/1785015000000-AddReferralProgram";
+import { AddMediaFiles1785016000000 } from "./migrations/1785016000000-AddMediaFiles";
 import { AddAdminSecurity1785010000000 } from "./migrations/1785010000000-AddAdminSecurity";
 import "reflect-metadata";
 import { AddAdminNotifications1785011000000 } from "./migrations/1785011000000-AddAdminNotifications";
@@ -106,6 +107,7 @@ export default new DataSource({
     AddCategoryImageVisibility1785013000000,
     AddSiteContacts1785014000000,
     AddReferralProgram1785015000000,
+    AddMediaFiles1785016000000,
   ],
   synchronize: false,
   ssl: databaseUrl.includes("localhost") ? false : { rejectUnauthorized: false },
