@@ -11,10 +11,11 @@
     "build": "nest build",
     "start": "typeorm -d dist/data-source.js migration:run && node dist/main.js",
     "seed": "npm run build && node dist/seed.js",
+    "media:migrate": "npm run build && node dist/migrate-inline-images.js",
     "catalog:generate": "tsx ../scripts/generate-server-catalog-seed.ts",
     "migration:run": "npm run build && typeorm -d dist/data-source.js migration:run",
     "migration:revert": "npm run build && typeorm -d dist/data-source.js migration:revert",
-    "test": "tsx --test test/backend.test.ts test/nikita-sms.test.ts",
+    "test": "tsx --test test/backend.test.ts test/nikita-sms.test.ts test/media.test.ts",
     "test:admin": "npm run build && node --test test/admin-security.test.cjs test/admin-reports.integration.cjs && tsx --test test/admin-notifications.test.ts",
     "test:admin:integration": "npm run build && node test/run-admin-integration.cjs all",
     "test:admin-security": "npm run build && node --test test/admin-security.test.cjs",
@@ -26,6 +27,7 @@
     "test:admin-notifications:integration": "npm run build && node test/run-admin-integration.cjs notifications",
     "test:kits": "npm run build && node --test test/product-kit.test.cjs",
     "test:promotions": "npm run build && node --test test/promotions.test.cjs",
+    "test:media": "npm run build && node --test test/media-admin.test.cjs",
     "test:cities": "npm run build && node --test test/city-visibility.integration.cjs",
     "test:integration": "npm run build && node test/postgres.integration.cjs",
     "test:sms:integration": "npm run build && node test/nikita-auth.integration.cjs"
@@ -41,6 +43,7 @@
     "pg": "^8.16.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "sharp": "^0.35.6",
     "typeorm": "^0.3.26",
     "web-push": "^3.6.7"
   },

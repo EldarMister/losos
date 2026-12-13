@@ -2,6 +2,8 @@ import { AddOrderCategorySnapshot1785012000000 } from "./migrations/178501200000
 import { AddCategoryImageVisibility1785013000000 } from "./migrations/1785013000000-AddCategoryImageVisibility";
 import { AddSiteContacts1785014000000 } from "./migrations/1785014000000-AddSiteContacts";
 import { AddReferralProgram1785015000000 } from "./migrations/1785015000000-AddReferralProgram";
+import { AddMediaFiles1785016000000 } from "./migrations/1785016000000-AddMediaFiles";
+import { MediaModule } from "./media/media.module";
 import { ReferralsModule } from "./referrals/referrals.module";
 import { SiteSettingsModule } from "./site-settings/site-settings.module";
 import { AdminReportsModule } from "./admin/admin-reports.module";
@@ -116,6 +118,7 @@ import { AddCustomerRewardAdjustments1785006000000 } from "./migrations/17850060
     AddCategoryImageVisibility1785013000000,
             AddSiteContacts1785014000000,
             AddReferralProgram1785015000000,
+            AddMediaFiles1785016000000,
           ],
           migrationsRun: true,
           synchronize:
@@ -126,6 +129,7 @@ import { AddCustomerRewardAdjustments1785006000000 } from "./migrations/17850060
       },
     }),
     CatalogModule,
+    MediaModule,
     SiteSettingsModule,
     PhoneAuthModule,
     AdminModule,
